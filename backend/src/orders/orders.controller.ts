@@ -15,6 +15,8 @@ import { OrdersService } from './orders.service';
 import { AcceptOrderDto } from './dto/accept-order.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { RateOrderItemDto } from './dto/rate-order-item.dto';
+import { ReturnOrderItemDto } from './dto/return-order-item.dto';
+import { AcceptOrderItemReturnDto } from './dto/accept-order-item-return.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -69,6 +71,37 @@ export class OrdersController {
       itemId,
       dto.rating,
       dto.review,
+    );
+  }
+
+  @Post(':id/items/:itemId/return')
+  requestReturn(
+    @Req() req: any,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('itemId', ParseIntPipe) itemId: number,
+    @Body() dto: ReturnOrderItemDto,
+  ) {
+    return this.ordersService.requestItemReturn(
+      req.user.userId,
+      id,
+      itemId,
+      dto.reason,
+    );
+  }
+
+  @Patch(':id/items/:itemId/return/accept')
+  @Roles(UserRole.ADMIN)
+  acceptItemReturn(
+    @Req() req: any,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('itemId', ParseIntPipe) itemId: number,
+    @Body() dto: AcceptOrderItemReturnDto,
+  ) {
+    return this.ordersService.acceptItemReturn(
+      req.user.userId,
+      id,
+      itemId,
+      dto.returnDate,
     );
   }
 

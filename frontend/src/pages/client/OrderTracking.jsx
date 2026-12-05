@@ -1,8 +1,10 @@
+
 import {
   Alert,
   Button,
   Card,
   Input,
+  Modal,
   Rate,
   Steps,
   Table,
@@ -13,6 +15,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   useGetOrderByIdQuery,
+  useRequestOrderItemReturnMutation,
   useSetOrderItemRatingMutation,
 } from '../../services/orderApi';
 import Loader from '../../components/common/Loader';
@@ -34,18 +37,32 @@ function formatDeliveryDate(value) {
   return new Date(year, month - 1, day).toLocaleDateString();
 }
 
+// Keep in sync with RETURN_OPENS_AFTER_DELIVERY_DAYS in the backend orders service.
+const RETURN_OPENS_AFTER_DELIVERY_DAYS = 2;
+
+function getReturnOpenDate(value) {
+  if (!value) return null;
+
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + RETURN_OPENS_AFTER_DELIVERY_DAYS));
+}
+
 function OrderTracking() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [ratingDrafts, setRatingDrafts] = useState({});
   const [reviewDrafts, setReviewDrafts] = useState({});
   const [editingItemIds, setEditingItemIds] = useState({});
+  const [returnItem, setReturnItem] = useState(null);
+  const [returnReason, setReturnReason] = useState('');
   const { data: order, isLoading, error } = useGetOrderByIdQuery(id, {
     pollingInterval: 10000,
     skipPollingIfUnfocused: true,
   });
   const [setOrderItemRating, { isLoading: savingRating }] =
     useSetOrderItemRatingMutation();
+  const [requestOrderItemReturn, { isLoading: requestingReturn }] =
+    useRequestOrderItemReturnMutation();
 
   const handleSaveRating = async (item) => {
     const rating = ratingDrafts[item.id] ?? item.rating;
@@ -69,7 +86,11 @@ function OrderTracking() {
         review,
       }).unwrap();
       message.success('Rating and review saved');
-      setEditingItemIds((items) => ({ ...items, [item.id]: false }));
+
+      setEditingItemIds((items) => ({
+        ...items,
+        [item.id]: false,
+      }));
     } catch (requestError) {
       message.error(
         requestError?.data?.message || 'Unable to save rating and review',
@@ -77,13 +98,55 @@ function OrderTracking() {
     }
   };
 
+  const openReturnModal = (item) => {
+    setReturnItem(item);
+    setReturnReason('');
+  };
+
+  const closeReturnModal = () => {
+    setReturnItem(null);
+    setReturnReason('');
+  };
+
+  const handleSubmitReturn = async () => {
+    const reason = returnReason.trim();
+
+    if (!reason) {
+      message.warning('Tell us why you want to return this product');
+      return;
+    }
+
+    try {
+      await requestOrderItemReturn({
+        orderId: order.id,
+        itemId: returnItem.id,
+        reason,
+      }).unwrap();
+
+      message.success('Return request submitted');
+      closeReturnModal();
+    } catch (requestError) {
+      message.error(
+        requestError?.data?.message || 'Unable to submit return request',
+      );
+    }
+  };
+
   if (isLoading) return <Loader />;
+
   if (error || !order) {
-    return <Alert type="error" showIcon message="Unable to load order tracking." />;
+    return (
+      <Alert
+        type="error"
+        showIcon
+        message="Unable to load order tracking."
+      />
+    );
   }
 
   const statusIndex = trackingStatuses.indexOf(order.status);
   const deliveryDate = formatDeliveryDate(order.deliveryDate);
+
   const productColumns = [
     {
       title: 'Product',
@@ -95,7 +158,10 @@ function OrderTracking() {
         />
       ),
     },
-    { title: 'Quantity', dataIndex: 'quantity' },
+    {
+      title: 'Quantity',
+      dataIndex: 'quantity',
+    },
     {
       title: 'Unit Price',
       dataIndex: 'unitPrice',
@@ -131,6 +197,7 @@ function OrderTracking() {
                     }))
                   }
                 />
+
                 <Input.TextArea
                   value={reviewDrafts[item.id] ?? item.review ?? ''}
                   maxLength={2000}
@@ -144,6 +211,7 @@ function OrderTracking() {
                     }))
                   }
                 />
+
                 <Button
                   size="small"
                   type="primary"
@@ -156,9 +224,11 @@ function OrderTracking() {
             ) : (
               <>
                 <Rate disabled value={rating} />
+
                 <Typography.Paragraph className="order-item-review-comment">
                   {item.review || 'No written review provided.'}
                 </Typography.Paragraph>
+
                 <Button
                   type="link"
                   size="small"
@@ -177,6 +247,57 @@ function OrderTracking() {
         );
       },
     },
+    {
+      title: 'Return',
+      render: (_, item) => {
+        if (order.status !== 'DELIVERED') {
+          return (
+            <Typography.Text type="secondary">
+              Available after delivery
+            </Typography.Text>
+          );
+        }
+
+        if (item.returnAcceptedAt) {
+          return (
+            <Typography.Text type="success">
+              Return accepted
+              {item.returnDate
+                ? ` · return on ${formatDeliveryDate(item.returnDate)}`
+                : ''}
+            </Typography.Text>
+          );
+        }
+
+        if (item.returnRequestedAt) {
+          return (
+            <Typography.Text type="secondary">
+              Return requested on {formatDateTime(item.returnRequestedAt)} · awaiting approval
+            </Typography.Text>
+          );
+        }
+
+        const returnOpensAt = getReturnOpenDate(order.deliveryDate);
+        if (returnOpensAt && new Date() < returnOpensAt) {
+          return (
+            <Typography.Text type="secondary">
+              Returns open on{' '}
+              {returnOpensAt.toLocaleDateString(undefined, { timeZone: 'UTC' })}
+            </Typography.Text>
+          );
+        }
+
+        return (
+          <Button
+            size="small"
+            danger
+            onClick={() => openReturnModal(item)}
+          >
+            Return Product
+          </Button>
+        );
+      },
+    },
   ];
 
   return (
@@ -189,9 +310,17 @@ function OrderTracking() {
         Order #{order.id} · {getOrderStatusLabel(order.status)}
       </p>
       {order.status === 'CANCELLED' ? (
-        <Alert type="error" showIcon message="This order was cancelled." />
+        <Alert
+          type="error"
+          showIcon
+          message="This order was cancelled."
+        />
       ) : (
-        <Card size="small" className="order-tracking-card" title="Order tracking">
+        <Card
+          size="small"
+          className="order-tracking-card"
+          title="Order tracking"
+        >
           <Steps
             current={Math.min(2, Math.max(0, statusIndex))}
             status={order.status === 'DELIVERED' ? 'finish' : 'process'}
@@ -212,13 +341,17 @@ function OrderTracking() {
               },
               {
                 title: 'Expected delivery',
-                description: deliveryDate ? `By ${deliveryDate}` : 'Date not set',
+                description: deliveryDate
+                  ? `By ${deliveryDate}`
+                  : 'Date not set',
               },
             ]}
           />
         </Card>
       )}
+
       <Title level={4}>Products</Title>
+
       <Table
         size="small"
         pagination={false}
@@ -226,6 +359,28 @@ function OrderTracking() {
         dataSource={order.items || []}
         columns={productColumns}
       />
+
+      <Modal
+        title={`Return ${returnItem?.product?.name ?? 'product'}`}
+        open={Boolean(returnItem)}
+        onOk={handleSubmitReturn}
+        onCancel={closeReturnModal}
+        okText="Submit return request"
+        confirmLoading={requestingReturn}
+        destroyOnClose
+      >
+        <Typography.Paragraph>
+          Let us know why you are returning this product.
+        </Typography.Paragraph>
+        <Input.TextArea
+          value={returnReason}
+          maxLength={2000}
+          showCount
+          autoSize={{ minRows: 3, maxRows: 6 }}
+          placeholder="Reason for return"
+          onChange={(event) => setReturnReason(event.target.value)}
+        />
+      </Modal>
     </Card>
   );
 }

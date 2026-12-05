@@ -55,6 +55,10 @@ export type OrderItemMinAggregateOutputType = {
   unitPrice: runtime.Decimal | null
   rating: number | null
   review: string | null
+  returnReason: string | null
+  returnRequestedAt: Date | null
+  returnAcceptedAt: Date | null
+  returnDate: Date | null
 }
 
 export type OrderItemMaxAggregateOutputType = {
@@ -66,6 +70,10 @@ export type OrderItemMaxAggregateOutputType = {
   unitPrice: runtime.Decimal | null
   rating: number | null
   review: string | null
+  returnReason: string | null
+  returnRequestedAt: Date | null
+  returnAcceptedAt: Date | null
+  returnDate: Date | null
 }
 
 export type OrderItemCountAggregateOutputType = {
@@ -77,6 +85,10 @@ export type OrderItemCountAggregateOutputType = {
   unitPrice: number
   rating: number
   review: number
+  returnReason: number
+  returnRequestedAt: number
+  returnAcceptedAt: number
+  returnDate: number
   _all: number
 }
 
@@ -110,6 +122,10 @@ export type OrderItemMinAggregateInputType = {
   unitPrice?: true
   rating?: true
   review?: true
+  returnReason?: true
+  returnRequestedAt?: true
+  returnAcceptedAt?: true
+  returnDate?: true
 }
 
 export type OrderItemMaxAggregateInputType = {
@@ -121,6 +137,10 @@ export type OrderItemMaxAggregateInputType = {
   unitPrice?: true
   rating?: true
   review?: true
+  returnReason?: true
+  returnRequestedAt?: true
+  returnAcceptedAt?: true
+  returnDate?: true
 }
 
 export type OrderItemCountAggregateInputType = {
@@ -132,6 +152,10 @@ export type OrderItemCountAggregateInputType = {
   unitPrice?: true
   rating?: true
   review?: true
+  returnReason?: true
+  returnRequestedAt?: true
+  returnAcceptedAt?: true
+  returnDate?: true
   _all?: true
 }
 
@@ -230,6 +254,10 @@ export type OrderItemGroupByOutputType = {
   unitPrice: runtime.Decimal
   rating: number | null
   review: string | null
+  returnReason: string | null
+  returnRequestedAt: Date | null
+  returnAcceptedAt: Date | null
+  returnDate: Date | null
   _count: OrderItemCountAggregateOutputType | null
   _avg: OrderItemAvgAggregateOutputType | null
   _sum: OrderItemSumAggregateOutputType | null
@@ -264,6 +292,10 @@ export type OrderItemWhereInput = {
   unitPrice?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   review?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  returnReason?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  returnRequestedAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
+  returnAcceptedAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
+  returnDate?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   admin?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -278,6 +310,10 @@ export type OrderItemOrderByWithRelationInput = {
   unitPrice?: Prisma.SortOrder
   rating?: Prisma.SortOrderInput | Prisma.SortOrder
   review?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnRequestedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnAcceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnDate?: Prisma.SortOrderInput | Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
   admin?: Prisma.UserOrderByWithRelationInput
@@ -296,6 +332,10 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   unitPrice?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   review?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  returnReason?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  returnRequestedAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
+  returnAcceptedAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
+  returnDate?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   admin?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -310,6 +350,10 @@ export type OrderItemOrderByWithAggregationInput = {
   unitPrice?: Prisma.SortOrder
   rating?: Prisma.SortOrderInput | Prisma.SortOrder
   review?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnRequestedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnAcceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnDate?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.OrderItemCountOrderByAggregateInput
   _avg?: Prisma.OrderItemAvgOrderByAggregateInput
   _max?: Prisma.OrderItemMaxOrderByAggregateInput
@@ -329,6 +373,10 @@ export type OrderItemScalarWhereWithAggregatesInput = {
   unitPrice?: Prisma.DecimalWithAggregatesFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.IntNullableWithAggregatesFilter<"OrderItem"> | number | null
   review?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
+  returnReason?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
+  returnRequestedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrderItem"> | Date | string | null
+  returnAcceptedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrderItem"> | Date | string | null
+  returnDate?: Prisma.DateTimeNullableWithAggregatesFilter<"OrderItem"> | Date | string | null
 }
 
 export type OrderItemCreateInput = {
@@ -336,6 +384,10 @@ export type OrderItemCreateInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: number | null
   review?: string | null
+  returnReason?: string | null
+  returnRequestedAt?: Date | string | null
+  returnAcceptedAt?: Date | string | null
+  returnDate?: Date | string | null
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
   product: Prisma.ProductCreateNestedOneWithoutOrderItemsInput
   admin: Prisma.UserCreateNestedOneWithoutSalesItemsInput
@@ -350,6 +402,10 @@ export type OrderItemUncheckedCreateInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: number | null
   review?: string | null
+  returnReason?: string | null
+  returnRequestedAt?: Date | string | null
+  returnAcceptedAt?: Date | string | null
+  returnDate?: Date | string | null
 }
 
 export type OrderItemUpdateInput = {
@@ -357,6 +413,10 @@ export type OrderItemUpdateInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutOrderItemsNestedInput
   admin?: Prisma.UserUpdateOneRequiredWithoutSalesItemsNestedInput
@@ -371,6 +431,10 @@ export type OrderItemUncheckedUpdateInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type OrderItemCreateManyInput = {
@@ -382,6 +446,10 @@ export type OrderItemCreateManyInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: number | null
   review?: string | null
+  returnReason?: string | null
+  returnRequestedAt?: Date | string | null
+  returnAcceptedAt?: Date | string | null
+  returnDate?: Date | string | null
 }
 
 export type OrderItemUpdateManyMutationInput = {
@@ -389,6 +457,10 @@ export type OrderItemUpdateManyMutationInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type OrderItemUncheckedUpdateManyInput = {
@@ -400,6 +472,10 @@ export type OrderItemUncheckedUpdateManyInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type OrderItemListRelationFilter = {
@@ -427,6 +503,10 @@ export type OrderItemCountOrderByAggregateInput = {
   unitPrice?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   review?: Prisma.SortOrder
+  returnReason?: Prisma.SortOrder
+  returnRequestedAt?: Prisma.SortOrder
+  returnAcceptedAt?: Prisma.SortOrder
+  returnDate?: Prisma.SortOrder
 }
 
 export type OrderItemAvgOrderByAggregateInput = {
@@ -448,6 +528,10 @@ export type OrderItemMaxOrderByAggregateInput = {
   unitPrice?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   review?: Prisma.SortOrder
+  returnReason?: Prisma.SortOrder
+  returnRequestedAt?: Prisma.SortOrder
+  returnAcceptedAt?: Prisma.SortOrder
+  returnDate?: Prisma.SortOrder
 }
 
 export type OrderItemMinOrderByAggregateInput = {
@@ -459,6 +543,10 @@ export type OrderItemMinOrderByAggregateInput = {
   unitPrice?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   review?: Prisma.SortOrder
+  returnReason?: Prisma.SortOrder
+  returnRequestedAt?: Prisma.SortOrder
+  returnAcceptedAt?: Prisma.SortOrder
+  returnDate?: Prisma.SortOrder
 }
 
 export type OrderItemSumOrderByAggregateInput = {
@@ -610,6 +698,10 @@ export type OrderItemCreateWithoutAdminInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: number | null
   review?: string | null
+  returnReason?: string | null
+  returnRequestedAt?: Date | string | null
+  returnAcceptedAt?: Date | string | null
+  returnDate?: Date | string | null
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
   product: Prisma.ProductCreateNestedOneWithoutOrderItemsInput
 }
@@ -622,6 +714,10 @@ export type OrderItemUncheckedCreateWithoutAdminInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: number | null
   review?: string | null
+  returnReason?: string | null
+  returnRequestedAt?: Date | string | null
+  returnAcceptedAt?: Date | string | null
+  returnDate?: Date | string | null
 }
 
 export type OrderItemCreateOrConnectWithoutAdminInput = {
@@ -662,6 +758,10 @@ export type OrderItemScalarWhereInput = {
   unitPrice?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.IntNullableFilter<"OrderItem"> | number | null
   review?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  returnReason?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  returnRequestedAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
+  returnAcceptedAt?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
+  returnDate?: Prisma.DateTimeNullableFilter<"OrderItem"> | Date | string | null
 }
 
 export type OrderItemCreateWithoutProductInput = {
@@ -669,6 +769,10 @@ export type OrderItemCreateWithoutProductInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: number | null
   review?: string | null
+  returnReason?: string | null
+  returnRequestedAt?: Date | string | null
+  returnAcceptedAt?: Date | string | null
+  returnDate?: Date | string | null
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
   admin: Prisma.UserCreateNestedOneWithoutSalesItemsInput
 }
@@ -681,6 +785,10 @@ export type OrderItemUncheckedCreateWithoutProductInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: number | null
   review?: string | null
+  returnReason?: string | null
+  returnRequestedAt?: Date | string | null
+  returnAcceptedAt?: Date | string | null
+  returnDate?: Date | string | null
 }
 
 export type OrderItemCreateOrConnectWithoutProductInput = {
@@ -714,6 +822,10 @@ export type OrderItemCreateWithoutOrderInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: number | null
   review?: string | null
+  returnReason?: string | null
+  returnRequestedAt?: Date | string | null
+  returnAcceptedAt?: Date | string | null
+  returnDate?: Date | string | null
   product: Prisma.ProductCreateNestedOneWithoutOrderItemsInput
   admin: Prisma.UserCreateNestedOneWithoutSalesItemsInput
 }
@@ -726,6 +838,10 @@ export type OrderItemUncheckedCreateWithoutOrderInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: number | null
   review?: string | null
+  returnReason?: string | null
+  returnRequestedAt?: Date | string | null
+  returnAcceptedAt?: Date | string | null
+  returnDate?: Date | string | null
 }
 
 export type OrderItemCreateOrConnectWithoutOrderInput = {
@@ -762,6 +878,10 @@ export type OrderItemCreateManyAdminInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: number | null
   review?: string | null
+  returnReason?: string | null
+  returnRequestedAt?: Date | string | null
+  returnAcceptedAt?: Date | string | null
+  returnDate?: Date | string | null
 }
 
 export type OrderItemUpdateWithoutAdminInput = {
@@ -769,6 +889,10 @@ export type OrderItemUpdateWithoutAdminInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutOrderItemsNestedInput
 }
@@ -781,6 +905,10 @@ export type OrderItemUncheckedUpdateWithoutAdminInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type OrderItemUncheckedUpdateManyWithoutAdminInput = {
@@ -791,6 +919,10 @@ export type OrderItemUncheckedUpdateManyWithoutAdminInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type OrderItemCreateManyProductInput = {
@@ -801,6 +933,10 @@ export type OrderItemCreateManyProductInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: number | null
   review?: string | null
+  returnReason?: string | null
+  returnRequestedAt?: Date | string | null
+  returnAcceptedAt?: Date | string | null
+  returnDate?: Date | string | null
 }
 
 export type OrderItemUpdateWithoutProductInput = {
@@ -808,6 +944,10 @@ export type OrderItemUpdateWithoutProductInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
   admin?: Prisma.UserUpdateOneRequiredWithoutSalesItemsNestedInput
 }
@@ -820,6 +960,10 @@ export type OrderItemUncheckedUpdateWithoutProductInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type OrderItemUncheckedUpdateManyWithoutProductInput = {
@@ -830,6 +974,10 @@ export type OrderItemUncheckedUpdateManyWithoutProductInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type OrderItemCreateManyOrderInput = {
@@ -840,6 +988,10 @@ export type OrderItemCreateManyOrderInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: number | null
   review?: string | null
+  returnReason?: string | null
+  returnRequestedAt?: Date | string | null
+  returnAcceptedAt?: Date | string | null
+  returnDate?: Date | string | null
 }
 
 export type OrderItemUpdateWithoutOrderInput = {
@@ -847,6 +999,10 @@ export type OrderItemUpdateWithoutOrderInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   product?: Prisma.ProductUpdateOneRequiredWithoutOrderItemsNestedInput
   admin?: Prisma.UserUpdateOneRequiredWithoutSalesItemsNestedInput
 }
@@ -859,6 +1015,10 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
@@ -869,6 +1029,10 @@ export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   rating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -882,6 +1046,10 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   unitPrice?: boolean
   rating?: boolean
   review?: boolean
+  returnReason?: boolean
+  returnRequestedAt?: boolean
+  returnAcceptedAt?: boolean
+  returnDate?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -898,9 +1066,13 @@ export type OrderItemSelectScalar = {
   unitPrice?: boolean
   rating?: boolean
   review?: boolean
+  returnReason?: boolean
+  returnRequestedAt?: boolean
+  returnAcceptedAt?: boolean
+  returnDate?: boolean
 }
 
-export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "productId" | "adminId" | "quantity" | "unitPrice" | "rating" | "review", ExtArgs["result"]["orderItem"]>
+export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "productId" | "adminId" | "quantity" | "unitPrice" | "rating" | "review" | "returnReason" | "returnRequestedAt" | "returnAcceptedAt" | "returnDate", ExtArgs["result"]["orderItem"]>
 export type OrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -923,6 +1095,10 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     unitPrice: runtime.Decimal
     rating: number | null
     review: string | null
+    returnReason: string | null
+    returnRequestedAt: Date | null
+    returnAcceptedAt: Date | null
+    returnDate: Date | null
   }, ExtArgs["result"]["orderItem"]>
   composites: {}
 }
@@ -1303,6 +1479,10 @@ export interface OrderItemFieldRefs {
   readonly unitPrice: Prisma.FieldRef<"OrderItem", 'Decimal'>
   readonly rating: Prisma.FieldRef<"OrderItem", 'Int'>
   readonly review: Prisma.FieldRef<"OrderItem", 'String'>
+  readonly returnReason: Prisma.FieldRef<"OrderItem", 'String'>
+  readonly returnRequestedAt: Prisma.FieldRef<"OrderItem", 'DateTime'>
+  readonly returnAcceptedAt: Prisma.FieldRef<"OrderItem", 'DateTime'>
+  readonly returnDate: Prisma.FieldRef<"OrderItem", 'DateTime'>
 }
     
 

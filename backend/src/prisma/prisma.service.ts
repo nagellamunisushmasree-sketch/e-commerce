@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   OnModuleInit,
@@ -21,12 +20,17 @@ export class PrismaService
       password: config.getOrThrow<string>('DATABASE_PASSWORD'),
       database: config.getOrThrow<string>('DATABASE_NAME'),
       connectionLimit: 5,
+      // Local MySQL 8 uses caching_sha2_password, which needs the server's RSA
+      // public key over a non-TLS connection. Safe for local dev only.
+      allowPublicKeyRetrieval: true,
+      //during the database authentication the mysql client want to get the server public-key
     });
 
     super({ adapter });
   }
 
   async onModuleInit() {
+    //it will create a module intialized
     await this.$connect();
   }
 

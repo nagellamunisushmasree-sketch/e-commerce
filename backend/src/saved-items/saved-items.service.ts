@@ -16,9 +16,11 @@ export class SavedItemsService {
       include: { product: true },
     });
   }
+  //with we use include means saved-items details and product details also
 
   async addSavedItem(userId: number, productId: number) {
     const product = await this.prisma.product.findUnique({
+      //one specific record using the unique field
       where: { id: productId },
     });
 
@@ -27,6 +29,7 @@ export class SavedItemsService {
     }
 
     return this.prisma.savedItem.upsert({
+      //upate and insert operation will perform
       where: {
         userId_productId: { userId, productId },
       },

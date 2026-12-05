@@ -25,6 +25,11 @@ const endpointRoles = {
   getAdminOrders: 'ADMIN',
   acceptOrder: 'ADMIN',
   getAdminSales: 'ADMIN',
+  getChatMessages: 'CLIENT',
+  sendChatMessage: 'CLIENT',
+  getAdminConversations: 'ADMIN',
+  getAdminChatThread: 'ADMIN',
+  replyToChat: 'ADMIN',
 };
 
 const fetchBase = fetchBaseQuery({
@@ -63,7 +68,7 @@ export const api = createApi({
   reducerPath: 'api',
   baseQuery: roleAwareBaseQuery,
 
-  tagTypes: ['Product', 'Cart', 'Order', 'SavedItems', 'Address'],
+  tagTypes: ['Product', 'Cart', 'Order', 'SavedItems', 'Address', 'Chat'],
 
   endpoints: () => ({}),
 });

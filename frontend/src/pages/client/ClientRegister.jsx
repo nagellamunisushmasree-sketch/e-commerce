@@ -34,6 +34,17 @@ function ClientRegister() {
           </Form.Item>
 
           <Form.Item
+            label="Email"
+            name="email"
+            rules={[
+              { required: true, message: 'Enter email' },
+              { type: 'email', message: 'Enter a valid email' },
+            ]}
+          >
+            <Input placeholder="Enter email (OTP is sent here)" size="large" />
+          </Form.Item>
+
+          <Form.Item
             label="Password"
             name="password"
             rules={[

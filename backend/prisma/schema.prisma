@@ -23,6 +23,7 @@ enum OrderStatus {
 model User {
   id        Int      @id @default(autoincrement())
   username  String   @unique
+  email     String?  @unique
   password  String
   role      UserRole @default(CLIENT)
   createdAt DateTime @default(now())
@@ -31,9 +32,24 @@ model User {
   cartItems  CartItem[]
   savedItems SavedItem[]
   addresses  Address[]
-  orders     Order[]
-  salesItems OrderItem[] @relation("AdminSales")
-  loginLogs  LoginLog[]
+  orders       Order[]
+  salesItems   OrderItem[] @relation("AdminSales")
+  loginLogs    LoginLog[]
+  chatMessages ChatMessage[]
+}
+
+model ChatMessage {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  senderRole   UserRole
+  body         String   @db.Text
+  readByAdmin  Boolean  @default(false)
+  readByClient Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model Address {
@@ -135,6 +151,10 @@ model OrderItem {
   unitPrice Decimal @db.Decimal(10, 2)
   rating    Int?
   review    String? @db.Text
+  returnReason      String?   @db.Text
+  returnRequestedAt DateTime?
+  returnAcceptedAt  DateTime?
+  returnDate        DateTime?
 
   order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id])

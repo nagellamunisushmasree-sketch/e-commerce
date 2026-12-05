@@ -1,5 +1,6 @@
-import { Avatar, Button, Popover, Typography } from 'antd';
+import { Avatar, Button, Popover, Segmented, Typography } from 'antd';
 import {
+  BulbOutlined,
   FileTextOutlined,
   HeartOutlined,
   LogoutOutlined,
@@ -11,10 +12,12 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { useGetProfileQuery } from '../../services/authApi';
+import { useTheme } from '../../context/ThemeContext';
 
 function ClientHeader() {
   const [profileOpen, setProfileOpen] = useState(false);
   const { logout, isLoggedIn, role, username: savedUsername } = useAuth();
+  const { theme, setTheme } = useTheme();
   const isClient = isLoggedIn && role === 'CLIENT';
   const { data: profile } = useGetProfileQuery(undefined, { skip: !isClient });
   const username = profile?.username || savedUsername || 'Client';
@@ -76,6 +79,20 @@ function ClientHeader() {
                     <span>Cart</span>
                   </NavLink>
                 </nav>
+                <div className="market-profile-appearance">
+                  <Typography.Text type="secondary">
+                    <BulbOutlined /> Appearance
+                  </Typography.Text>
+                  <Segmented
+                    block
+                    value={theme}
+                    onChange={setTheme}
+                    options={[
+                      { label: 'White', value: 'light' },
+                      { label: 'Dark', value: 'dark' },
+                    ]}
+                  />
+                </div>
               </div>
             }
           >

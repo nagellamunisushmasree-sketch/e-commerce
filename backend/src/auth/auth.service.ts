@@ -3,6 +3,7 @@ import {
   Injectable,
   UnauthorizedException,
   ConflictException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -13,9 +14,6 @@ import { LoginDto } from './dto/login.dto';
 import { ClientRegisterDto } from './dto/client-register.dto';
 import * as bcrypt from 'bcrypt';
 
-const ADMIN_USERNAME = 'admin';
-const ADMIN_PASSWORD = 'admin@123';
-
 @Injectable()
 export class AuthService {
   constructor(
@@ -24,8 +22,16 @@ export class AuthService {
     private config: ConfigService,
   ) {}
 
+  private get adminEmail(): string {
+    return (this.config.get<string>('ADMIN_EMAIL') ?? '').trim().toLowerCase();
+  }
+
+  private get adminPassword(): string {
+    return this.config.get<string>('ADMIN_PASSWORD') ?? '';
+  }
+
   async login(dto: LoginDto) {
-    if (dto.username.toLowerCase() === ADMIN_USERNAME) {
+    if (dto.username.toLowerCase() === this.adminEmail) {
       return this.adminLogin(dto);
     }
 
@@ -33,7 +39,7 @@ export class AuthService {
   }
 
   async register(dto: ClientRegisterDto) {
-    if (dto.username.toLowerCase() === ADMIN_USERNAME) {
+    if (dto.username.toLowerCase() === this.adminEmail) {
       throw new ConflictException('Username is reserved');
     }
 
@@ -45,11 +51,21 @@ export class AuthService {
       throw new ConflictException('Username already exists');
     }
 
+    const email = dto.email.trim().toLowerCase();
+    const existingEmail = await this.prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (existingEmail) {
+      throw new ConflictException('Email already registered');
+    }
+
     const hashedPassword = await bcrypt.hash(dto.password, 10);
 
     const user = await this.prisma.user.create({
       data: {
         username: dto.username,
+        email,
         password: hashedPassword,
         role: UserRole.CLIENT,
       },
@@ -66,15 +82,19 @@ export class AuthService {
   }
 
   async adminLogin(dto: LoginDto) {
-    if (dto.username !== ADMIN_USERNAME || dto.password !== ADMIN_PASSWORD) {
+    if (!this.adminEmail || !this.adminPassword) {
+      throw new ServiceUnavailableException('ADMIN_EMAIL and ADMIN_PASSWORD must be set on the server');
+    }
+
+    if (dto.username !== this.adminEmail || dto.password !== this.adminPassword) {
       throw new UnauthorizedException('Invalid username or password');
     }
 
-    const password = await bcrypt.hash(ADMIN_PASSWORD, 10);
+    const password = await bcrypt.hash(this.adminPassword, 10);
     const user = await this.prisma.user.upsert({
-      where: { username: ADMIN_USERNAME },
+      where: { username: this.adminEmail },
       create: {
-        username: ADMIN_USERNAME,
+        username: this.adminEmail,
         password,
         role: UserRole.ADMIN,
       },
@@ -89,7 +109,7 @@ export class AuthService {
   }
 
   async clientLogin(dto: LoginDto) {
-    if (dto.username.toLowerCase() === ADMIN_USERNAME) {
+    if (dto.username.toLowerCase() === this.adminEmail) {
       throw new UnauthorizedException('Invalid username or password');
     }
 

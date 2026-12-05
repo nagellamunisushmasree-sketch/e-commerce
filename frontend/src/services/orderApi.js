@@ -35,6 +35,24 @@ export const orderApi = api.injectEndpoints({
       invalidatesTags: ['Order', 'Product'],
     }),
 
+    requestOrderItemReturn: builder.mutation({
+      query: ({ orderId, itemId, reason }) => ({
+        url: `/orders/${orderId}/items/${itemId}/return`,
+        method: 'POST',
+        body: { reason },
+      }),
+      invalidatesTags: ['Order'],
+    }),
+
+    acceptOrderItemReturn: builder.mutation({
+      query: ({ orderId, itemId, returnDate }) => ({
+        url: `/orders/${orderId}/items/${itemId}/return/accept`,
+        method: 'PATCH',
+        body: { returnDate },
+      }),
+      invalidatesTags: ['Order'],
+    }),
+
     createOrder: builder.mutation({
       query: (orderData) => ({
         url: '/orders',
@@ -57,6 +75,8 @@ export const {
   useGetAdminOrdersQuery,
   useAcceptOrderMutation,
   useSetOrderItemRatingMutation,
+  useRequestOrderItemReturnMutation,
+  useAcceptOrderItemReturnMutation,
   useCreateOrderMutation,
   useGetAdminSalesQuery,
 } = orderApi;

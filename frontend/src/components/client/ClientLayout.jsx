@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import ClientHeader from './ClientHeader';
+import ChatWidget from './ChatWidget';
 
 function ClientLayout() {
   return (
@@ -10,6 +11,7 @@ function ClientLayout() {
           <Outlet />
         </main>
       </div>
+      <ChatWidget />
     </>
   );
 }

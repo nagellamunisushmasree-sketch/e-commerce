@@ -10,8 +10,11 @@ export class SalesService {
     const items = await this.prisma.orderItem.findMany({
       where: {
         adminId,
+        // Items whose return the admin accepted are not counted as sales.
+        returnAcceptedAt: null,
         order: {
-          status: { not: 'CANCELLED' },
+          // Only accepted orders count as sales (not pending or cancelled).
+          status: { in: ['PROCESSING', 'SHIPPED', 'DELIVERED'] },
         },
       },
       include: {

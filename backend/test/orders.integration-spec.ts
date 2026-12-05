@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { OrdersService } from '../src/orders/orders.service.js';
+import type { RealtimeGateway } from '../src/realtime/realtime.gateway.js';
 
 function requiredTestSetting(name: string) {
   const value = process.env[name];
@@ -39,7 +40,12 @@ describe('Order acceptance (database integration)', () => {
     );
     prisma = db;
     await db.$connect();
-    service = new OrdersService(db);
+    // Socket notifications are not under test here, so use a no-op gateway.
+    const noopRealtime = {
+      notifyAdmins: () => undefined,
+      notifyUser: () => undefined,
+    } as unknown as RealtimeGateway;
+    service = new OrdersService(db, noopRealtime);
 
     const admin = await db.user.create({
       data: {

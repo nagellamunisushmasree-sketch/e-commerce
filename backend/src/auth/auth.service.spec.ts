@@ -129,7 +129,7 @@ describe('AuthService', () => {
     expect(prisma.user.upsert).not.toHaveBeenCalled();
 
     await expect(
-      service.register({ username: 'Admin', password: 'client@123' }),
+      service.register({ username: 'Admin', email: 'admin-test@example.com', password: 'client@123' }),
     ).rejects.toBeInstanceOf(ConflictException);
     expect(prisma.user.create).not.toHaveBeenCalled();
   });

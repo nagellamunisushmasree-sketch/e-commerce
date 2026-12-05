@@ -10,13 +10,28 @@ import {
 } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
+
+// Returns can be requested this many days after the order's delivery date.
+const RETURN_OPENS_AFTER_DELIVERY_DAYS = 2;
+
+function getReturnOpenDate(deliveryDate: Date | null): Date | null {
+  if (!deliveryDate) return null;
+
+  const opensAt = new Date(deliveryDate);
+  opensAt.setUTCDate(opensAt.getUTCDate() + RETURN_OPENS_AFTER_DELIVERY_DAYS);
+  return opensAt;
+}
 
 @Injectable()
 export class OrdersService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(OrdersService.name);
   private deliveryStatusTimer: NodeJS.Timeout | undefined;
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private realtime: RealtimeGateway,
+  ) {}
 
   onModuleInit() {
     this.deliveryStatusTimer = setInterval(() => {
@@ -181,7 +196,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
         id: orderId,
         items: { some: { adminId } },
       },
-      select: { id: true, status: true },
+      select: { id: true, status: true, userId: true },
     });
 
     if (!order) {
@@ -209,6 +224,8 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       throw new ConflictException('Order is no longer pending');
     }
 
+    this.realtime.notifyUser(order.userId, 'orders:updated');
+
     return {
       message: 'Order accepted',
       order: await this.prisma.order.findUnique({
@@ -230,6 +247,125 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  async requestItemReturn(
+    userId: number,
+    orderId: number,
+    orderItemId: number,
+    reason: string,
+  ) {
+    await this.markOrdersDeliveredIfDue({ userId });
+
+    const orderItem = await this.prisma.orderItem.findFirst({
+      where: {
+        id: orderItemId,
+        orderId,
+        order: { is: { userId } },
+      },
+      select: {
+        id: true,
+        returnRequestedAt: true,
+        order: { select: { status: true, deliveryDate: true } },
+      },
+    });
+
+    if (!orderItem) {
+      throw new NotFoundException('Order item not found');
+    }
+
+    if (orderItem.order.status !== 'DELIVERED') {
+      throw new ConflictException('You can return this product after delivery');
+    }
+
+    const returnOpensAt = getReturnOpenDate(orderItem.order.deliveryDate);
+    if (returnOpensAt && new Date() < returnOpensAt) {
+      throw new ConflictException(
+        `Returns open on ${returnOpensAt.toISOString().slice(0, 10)}`,
+      );
+    }
+
+    if (orderItem.returnRequestedAt) {
+      throw new ConflictException('A return has already been requested for this product');
+    }
+
+    const trimmedReason = reason.trim();
+    if (!trimmedReason) {
+      throw new BadRequestException('Return reason cannot be empty');
+    }
+
+    const result = await this.prisma.orderItem.updateMany({
+      where: { id: orderItemId, returnRequestedAt: null },
+      data: { returnReason: trimmedReason, returnRequestedAt: new Date() },
+    });
+
+    if (result.count !== 1) {
+      throw new ConflictException('A return has already been requested for this product');
+    }
+
+    return this.prisma.orderItem.findUnique({
+      where: { id: orderItemId },
+      select: { id: true, returnReason: true, returnRequestedAt: true },
+    });
+  }
+
+  async acceptItemReturn(
+    adminId: number,
+    orderId: number,
+    orderItemId: number,
+    returnDate: string,
+  ) {
+    const parsedReturnDate = new Date(`${returnDate}T00:00:00.000Z`);
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+
+    if (Number.isNaN(parsedReturnDate.getTime()) || parsedReturnDate < today) {
+      throw new BadRequestException('Return date must be today or later');
+    }
+
+    const orderItem = await this.prisma.orderItem.findFirst({
+      where: { id: orderItemId, orderId, adminId },
+      select: {
+        id: true,
+        returnRequestedAt: true,
+        returnAcceptedAt: true,
+        order: { select: { userId: true } },
+      },
+    });
+
+    if (!orderItem) {
+      throw new NotFoundException('Order item not found');
+    }
+
+    if (!orderItem.returnRequestedAt) {
+      throw new ConflictException('No return request exists for this product');
+    }
+
+    if (orderItem.returnAcceptedAt) {
+      throw new ConflictException('This return has already been accepted');
+    }
+
+    const result = await this.prisma.orderItem.updateMany({
+      where: { id: orderItemId, returnAcceptedAt: null },
+      data: { returnAcceptedAt: new Date(), returnDate: parsedReturnDate },
+    });
+
+    if (result.count !== 1) {
+      throw new ConflictException('This return has already been accepted');
+    }
+
+    this.realtime.notifyUser(orderItem.order.userId, 'orders:updated');
+
+    return this.prisma.orderItem.findUnique({
+      where: { id: orderItemId },
+      select: {
+        id: true,
+        returnReason: true,
+        returnRequestedAt: true,
+        returnAcceptedAt: true,
+        returnDate: true,
+      },
+    });
+  }
+
   private async markOrdersDeliveredIfDue({
     userId,
     adminId,
@@ -241,15 +377,29 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     tomorrow.setHours(0, 0, 0, 0);
     tomorrow.setDate(tomorrow.getDate() + 1);
 
+    const dueWhere = {
+      status: { in: ['PROCESSING' as const, 'SHIPPED' as const] },
+      deliveryDate: { lt: tomorrow },
+      ...(userId !== undefined ? { userId } : {}),
+      ...(adminId !== undefined ? { items: { some: { adminId } } } : {}),
+    };
+
+    // Find which customers' orders are about to change so they can be told once.
+    const due = await this.prisma.order.findMany({
+      where: dueWhere,
+      select: { userId: true },
+    });
+
+    if (due.length === 0) return;
+
     await this.prisma.order.updateMany({
-      where: {
-        status: { in: ['PROCESSING', 'SHIPPED'] },
-        deliveryDate: { lt: tomorrow },
-        ...(userId !== undefined ? { userId } : {}),
-        ...(adminId !== undefined ? { items: { some: { adminId } } } : {}),
-      },
+      where: dueWhere,
       data: { status: 'DELIVERED' },
     });
+
+    for (const customerId of new Set(due.map((order) => order.userId))) {
+      this.realtime.notifyUser(customerId, 'orders:updated');
+    }
   }
 
   async rateOrderItem(

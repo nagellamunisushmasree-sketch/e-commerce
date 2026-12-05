@@ -1,5 +1,8 @@
+import { useCallback } from 'react';
+import { useDispatch } from 'react-redux';
 import { Card, Table, Typography } from 'antd';
-import { useGetMyOrdersQuery } from '../../services/orderApi';
+import { orderApi, useGetMyOrdersQuery } from '../../services/orderApi';
+import { useRealtimeEvent } from '../../hooks/useRealtimeEvent';
 import Loader from '../../components/common/Loader';
 import { getOrderStatusLabel } from '../../utils/orderStatus';
 import OrderProductLink from '../../components/client/OrderProductLink';
@@ -14,10 +17,14 @@ function formatDeliveryDate(value) {
 }
 
 function MyOrders() {
-  const { data, isLoading, error } = useGetMyOrdersQuery(undefined, {
-    pollingInterval: 10000,
-    skipPollingIfUnfocused: true,
-  });
+  const { data, isLoading, error } = useGetMyOrdersQuery();
+
+  // Refetch only when the server reports a status or return change for this customer.
+  const dispatch = useDispatch();
+  const handleOrdersUpdated = useCallback(() => {
+    dispatch(orderApi.util.invalidateTags(['Order']));
+  }, [dispatch]);
+  useRealtimeEvent('orders:updated', handleOrdersUpdated);
   if (isLoading) return <Loader />;
   if (error) return <p>Unable to load your orders.</p>;
 

@@ -13,3 +13,4 @@ export class UsersController {
     return this.usersService.getProfile(req.user.userId);
   }
 }
+//both the token will come(client& admin)
