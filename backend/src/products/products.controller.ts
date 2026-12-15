@@ -42,7 +42,7 @@ export class ProductsController {
   @Post('upload-image')
   @UseGuards(JwtAuthGuard, RolesGuard)
   //check the authentication and authorizations
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.SELLER)
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({
@@ -98,8 +98,8 @@ export class ProductsController {
   // Must be declared before ':id' so "admin" is not parsed as an id.
   @Get('admin')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
-  getAdminProducts(
+  @Roles(UserRole.ADMIN, UserRole.SELLER)
+  getManagedProducts(
     @Req() req: any,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('pageSize', new DefaultValuePipe(10), ParseIntPipe) pageSize: number,
@@ -112,8 +112,9 @@ export class ProductsController {
       throw new BadRequestException('Page size must be 10, 20, 50, or 100');
     }
 
-    return this.productsService.getProductsByAdmin(
+    return this.productsService.getManagedProducts(
       req.user.userId,
+      req.user.role === UserRole.ADMIN,
       page,
       pageSize,
     );
@@ -129,14 +130,14 @@ export class ProductsController {
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.SELLER)
   createProduct(@Req() req: any, @Body() dto: CreateProductDto) {
     return this.productsService.createProduct(req.user.userId, dto);
   }
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.SELLER)
   updateProduct(
     @Param('id', ParseIntPipe) id: number,
     @Req() req: any,
@@ -151,7 +152,7 @@ export class ProductsController {
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.SELLER)
   deleteProduct(
     @Param('id', ParseIntPipe) id: number,
     @Req() req: any,

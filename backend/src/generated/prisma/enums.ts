@@ -11,10 +11,21 @@
 
 export const UserRole = {
   ADMIN: 'ADMIN',
-  CLIENT: 'CLIENT'
+  CLIENT: 'CLIENT',
+  SELLER: 'SELLER'
 } as const
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole]
+
+
+export const SellerStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  BLOCKED: 'BLOCKED'
+} as const
+
+export type SellerStatus = (typeof SellerStatus)[keyof typeof SellerStatus]
 
 
 export const OrderStatus = {
@@ -26,3 +37,31 @@ export const OrderStatus = {
 } as const
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
+
+
+export const CouponDiscountType = {
+  PRECENTAGE: 'PRECENTAGE',
+  FIXED_AMOUNT: 'FIXED_AMOUNT',
+  FREE_SHIPPING: 'FREE_SHIPPING'
+} as const
+
+export type CouponDiscountType = (typeof CouponDiscountType)[keyof typeof CouponDiscountType]
+
+
+export const CouponApplicableTo = {
+  ALL: 'ALL',
+  FIRST_ORDER: 'FIRST_ORDER',
+  CATEGORY: 'CATEGORY',
+  APP_ONLY: 'APP_ONLY',
+  CLEARANCE: 'CLEARANCE'
+} as const
+
+export type CouponApplicableTo = (typeof CouponApplicableTo)[keyof typeof CouponApplicableTo]
+
+
+export const PaymentMethod = {
+  COD: 'COD',
+  ONLINE: 'ONLINE'
+} as const
+
+export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]

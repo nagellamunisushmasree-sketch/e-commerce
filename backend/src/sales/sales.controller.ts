@@ -1,5 +1,11 @@
 
-import { Controller, Get, Req, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 
 import { SalesService } from './sales.service';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
@@ -14,7 +20,16 @@ export class SalesController {
   constructor(private salesService: SalesService) {}
 
   @Get('admin')
-  getAdminSales(@Req() req: any) {
-    return this.salesService.getAdminSales(req.user.userId);
+  getAdminSales(@Query('sellerId') sellerId?: string) {
+    if (sellerId === undefined) {
+      return this.salesService.getAdminSales();
+    }
+
+    const parsedSellerId = Number(sellerId);
+    if (!Number.isSafeInteger(parsedSellerId) || parsedSellerId < 1) {
+      throw new BadRequestException('Seller ID must be a positive integer');
+    }
+
+    return this.salesService.getAdminSales(parsedSellerId);
   }
 }

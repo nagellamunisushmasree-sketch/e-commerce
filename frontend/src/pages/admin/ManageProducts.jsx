@@ -1,85 +1,107 @@
+
 import { useState } from 'react';
-import { Button, Card, Modal, Table, message } from 'antd';
-import ProductForm from '../../components/admin/ProductFrom';
-import {
-  useGetAdminProductsQuery,
-  useAddProductMutation,
-  useUpdateProductMutation,
-  useDeleteProductMutation,
-} from '../../services/productApi';
+import { useNavigate } from 'react-router-dom';
+import { Button, Card, Modal, Table } from 'antd';
+import { useGetAdminProductsQuery } from '../../services/productApi';
 import Loader from '../../components/common/Loader';
 
 function ManageProducts() {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [pagination, setPagination] = useState({ current: 1, pageSize: 20 });
+  const [pagination, setPagination] = useState({
+    current: 1,
+    pageSize: 20,
+  });
 
-  // Only this admin's products (including out-of-stock ones).
+  // Fetch all products for Super Admin to view.
   const { data, isLoading, isFetching } = useGetAdminProductsQuery({
     page: pagination.current,
     pageSize: pagination.pageSize,
   });
-  const [addProduct, { isLoading: adding }] = useAddProductMutation();
-  const [updateProduct, { isLoading: updating }] = useUpdateProductMutation();
-  const [deleteProduct] = useDeleteProductMutation();
 
-  const products = Array.isArray(data) ? data : data?.products || [];
+  const products = Array.isArray(data)
+    ? data
+    : data?.products || [];
+
   const totalProducts = Array.isArray(data)
     ? products.length
     : data?.total || 0;
 
-  const handleSave = async (values) => {
-    try {
-      if (selectedProduct) {
-        await updateProduct({
-          id: selectedProduct.id,
-          ...values,
-        }).unwrap();
-
-        message.success('Product updated');
-      } else {
-        await addProduct(values).unwrap();
-        message.success('Product added');
-      }
-
-      setOpen(false);
-      setSelectedProduct(null);
-    } catch (error) {
-      message.error(error?.data?.message || 'Unable to save product');
-    }
-  };
-
-  const handleDelete = async (id) => {
-    try {
-      await deleteProduct(id).unwrap();
-      message.success('Product deleted');
-    } catch (error) {
-      message.error(error?.data?.message || 'Unable to delete product');
-    }
-  };
-
+  // Product table columns
   const columns = [
-    { title: 'Name', dataIndex: 'name' },
-    { title: 'Category', dataIndex: 'category' },
-    { title: 'Price', dataIndex: 'price', render: (price) => `₹${price}` },
-    { title: 'Quantity', dataIndex: 'quantity' },
+    {
+      title: 'Name',
+      dataIndex: 'name',
+      width: 180,
+      ellipsis: true,
+    },
+    {
+      title: 'Category',
+      dataIndex: 'category',
+      width: 130,
+      ellipsis: true,
+    },
+    {
+      title: 'Seller',
+      width: 180,
+      ellipsis: true,
+      render: (_, record) => {
+        const sellerName = record.admin?.sellerProfile?.fullName;
+        return sellerName ? (
+          <Button
+            type="link"
+            title={sellerName}
+            style={{
+              padding: 0,
+              fontSize: 12,
+              maxWidth: '100%',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+            onClick={() =>
+              navigate(`/admin/sales?sellerId=${record.adminId}`)
+            }
+          >
+            {sellerName}
+          </Button>
+        ) : (
+          record.admin?.username || '-'
+        );
+      },
+    },
+    {
+      title: 'Description',
+      dataIndex: 'description',
+      width: 250,
+      ellipsis: true,
+    },
+    {
+      title: 'Price',
+      dataIndex: 'price',
+      width: 100,
+      render: (price) => `₹${price}`,
+    },
+    {
+      title: 'Quantity',
+      dataIndex: 'quantity',
+      width: 100,
+    },
     {
       title: 'Actions',
+      width: 90,
       render: (_, record) => (
-        <>
-          <Button
-            onClick={() => {
-              setSelectedProduct(record);
-              setOpen(true);
-            }}
-          >
-            Edit
-          </Button>
-
-          <Button danger onClick={() => handleDelete(record.id)}>
-            Delete
-          </Button>
-        </>
+        <Button
+          type="primary"
+          ghost
+          onClick={() => {
+            setSelectedProduct(record);
+            setOpen(true);
+          }}
+        >
+          View
+        </Button>
       ),
     },
   ];
@@ -88,22 +110,14 @@ function ManageProducts() {
 
   return (
     <Card title="Manage Products">
-      <Button
-        type="primary"
-        onClick={() => {
-          setSelectedProduct(null);
-          setOpen(true);
-        }}
-      >
-        Add Product
-      </Button>
-
       <Table
         rowKey="id"
         columns={columns}
         dataSource={products}
         loading={isFetching}
         style={{ marginTop: 20 }}
+        tableLayout="fixed"
+        scroll={{ x: 1030 }}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
@@ -112,29 +126,66 @@ function ManageProducts() {
           showSizeChanger: true,
           onChange: (page, size) => {
             setPagination((prev) => ({
-              // Changing the page size goes back to page 1.
-              current: Number(size) !== prev.pageSize ? 1 : page,
+              current:
+                Number(size) !== prev.pageSize ? 1 : page,
               pageSize: Number(size),
             }));
           },
         }}
       />
 
+      {/* View Product Details Modal */}
       <Modal
-        title={selectedProduct ? 'Edit Product' : 'Add Product'}
+        title="Product Details"
         open={open}
         onCancel={() => {
           setOpen(false);
           setSelectedProduct(null);
         }}
-        footer={null}
+        footer={[
+          <Button
+            key="close"
+            onClick={() => {
+              setOpen(false);
+              setSelectedProduct(null);
+            }}
+          >
+            Close
+          </Button>,
+        ]}
         destroyOnHidden
       >
-        <ProductForm
-          onSubmit={handleSave}
-          loading={adding || updating}
-          initialValues={selectedProduct || {}}
-        />
+        {selectedProduct && (
+          <div>
+            <p>
+              <strong>Name:</strong> {selectedProduct.name}
+            </p>
+
+            <p>
+              <strong>Category:</strong> {selectedProduct.category}
+            </p>
+
+            <p>
+              <strong>Seller:</strong>{' '}
+              {selectedProduct.admin?.sellerProfile?.fullName ||
+                selectedProduct.admin?.username ||
+                '-'}
+            </p>
+
+            <p>
+              <strong>Description:</strong>{' '}
+              {selectedProduct.description}
+            </p>
+
+            <p>
+              <strong>Price:</strong> ₹{selectedProduct.price}
+            </p>
+
+            <p>
+              <strong>Quantity:</strong> {selectedProduct.quantity}
+            </p>
+          </div>
+        )}
       </Modal>
     </Card>
   );

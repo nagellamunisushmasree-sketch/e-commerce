@@ -13,10 +13,19 @@ export const authApi = api.injectEndpoints({
         body: userData,
       }),
     }),
+
+    registerSeller: builder.mutation({
+      query: (sellerData) => ({
+        url: '/sellers/register',
+        method: 'POST',
+        body: sellerData,
+      }),
+    }),
   }),
 });
 
 export const {
   useGetProfileQuery,
   useClientRegisterMutation,
+  useRegisterSellerMutation,
 } = authApi;

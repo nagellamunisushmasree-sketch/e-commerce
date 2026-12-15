@@ -9,6 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User.js'
+export type * from './models/SellerProfile.js'
 export type * from './models/ChatMessage.js'
 export type * from './models/Address.js'
 export type * from './models/LoginLog.js'
@@ -17,4 +18,7 @@ export type * from './models/CartItem.js'
 export type * from './models/SavedItem.js'
 export type * from './models/Order.js'
 export type * from './models/OrderItem.js'
+export type * from './models/ProductReport.js'
+export type * from './models/Coupon.js'
+export type * from './models/CouponUsage.js'
 export type * from './commonInputTypes.js'

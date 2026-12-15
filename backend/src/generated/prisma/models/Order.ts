@@ -30,24 +30,28 @@ export type OrderAvgAggregateOutputType = {
   id: number | null
   userId: number | null
   totalAmount: runtime.Decimal | null
+  discountAmount: runtime.Decimal | null
 }
 
 export type OrderSumAggregateOutputType = {
   id: number | null
   userId: number | null
   totalAmount: runtime.Decimal | null
+  discountAmount: runtime.Decimal | null
 }
 
 export type OrderMinAggregateOutputType = {
   id: number | null
   userId: number | null
   totalAmount: runtime.Decimal | null
+  discountAmount: runtime.Decimal | null
   deliveryName: string | null
   deliveryPhone: string | null
   deliveryStreetAddress: string | null
   deliveryCity: string | null
   deliveryState: string | null
   deliveryPostalCode: string | null
+  paymentMethod: $Enums.PaymentMethod | null
   acceptedAt: Date | null
   deliveryDate: Date | null
   status: $Enums.OrderStatus | null
@@ -58,12 +62,14 @@ export type OrderMaxAggregateOutputType = {
   id: number | null
   userId: number | null
   totalAmount: runtime.Decimal | null
+  discountAmount: runtime.Decimal | null
   deliveryName: string | null
   deliveryPhone: string | null
   deliveryStreetAddress: string | null
   deliveryCity: string | null
   deliveryState: string | null
   deliveryPostalCode: string | null
+  paymentMethod: $Enums.PaymentMethod | null
   acceptedAt: Date | null
   deliveryDate: Date | null
   status: $Enums.OrderStatus | null
@@ -74,12 +80,14 @@ export type OrderCountAggregateOutputType = {
   id: number
   userId: number
   totalAmount: number
+  discountAmount: number
   deliveryName: number
   deliveryPhone: number
   deliveryStreetAddress: number
   deliveryCity: number
   deliveryState: number
   deliveryPostalCode: number
+  paymentMethod: number
   acceptedAt: number
   deliveryDate: number
   status: number
@@ -92,24 +100,28 @@ export type OrderAvgAggregateInputType = {
   id?: true
   userId?: true
   totalAmount?: true
+  discountAmount?: true
 }
 
 export type OrderSumAggregateInputType = {
   id?: true
   userId?: true
   totalAmount?: true
+  discountAmount?: true
 }
 
 export type OrderMinAggregateInputType = {
   id?: true
   userId?: true
   totalAmount?: true
+  discountAmount?: true
   deliveryName?: true
   deliveryPhone?: true
   deliveryStreetAddress?: true
   deliveryCity?: true
   deliveryState?: true
   deliveryPostalCode?: true
+  paymentMethod?: true
   acceptedAt?: true
   deliveryDate?: true
   status?: true
@@ -120,12 +132,14 @@ export type OrderMaxAggregateInputType = {
   id?: true
   userId?: true
   totalAmount?: true
+  discountAmount?: true
   deliveryName?: true
   deliveryPhone?: true
   deliveryStreetAddress?: true
   deliveryCity?: true
   deliveryState?: true
   deliveryPostalCode?: true
+  paymentMethod?: true
   acceptedAt?: true
   deliveryDate?: true
   status?: true
@@ -136,12 +150,14 @@ export type OrderCountAggregateInputType = {
   id?: true
   userId?: true
   totalAmount?: true
+  discountAmount?: true
   deliveryName?: true
   deliveryPhone?: true
   deliveryStreetAddress?: true
   deliveryCity?: true
   deliveryState?: true
   deliveryPostalCode?: true
+  paymentMethod?: true
   acceptedAt?: true
   deliveryDate?: true
   status?: true
@@ -239,12 +255,14 @@ export type OrderGroupByOutputType = {
   id: number
   userId: number
   totalAmount: runtime.Decimal
+  discountAmount: runtime.Decimal
   deliveryName: string | null
   deliveryPhone: string | null
   deliveryStreetAddress: string | null
   deliveryCity: string | null
   deliveryState: string | null
   deliveryPostalCode: string | null
+  paymentMethod: $Enums.PaymentMethod
   acceptedAt: Date | null
   deliveryDate: Date | null
   status: $Enums.OrderStatus
@@ -278,36 +296,42 @@ export type OrderWhereInput = {
   id?: Prisma.IntFilter<"Order"> | number
   userId?: Prisma.IntFilter<"Order"> | number
   totalAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryPhone?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryStreetAddress?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryCity?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryState?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryPostalCode?: Prisma.StringNullableFilter<"Order"> | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFilter<"Order"> | $Enums.PaymentMethod
   acceptedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   deliveryDate?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   items?: Prisma.OrderItemListRelationFilter
+  CouponUsage?: Prisma.XOR<Prisma.CouponUsageNullableScalarRelationFilter, Prisma.CouponUsageWhereInput> | null
 }
 
 export type OrderOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  discountAmount?: Prisma.SortOrder
   deliveryName?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryStreetAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryCity?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryState?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryPostalCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryDate?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   items?: Prisma.OrderItemOrderByRelationAggregateInput
+  CouponUsage?: Prisma.CouponUsageOrderByWithRelationInput
   _relevance?: Prisma.OrderOrderByRelevanceInput
 }
 
@@ -318,30 +342,35 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
   userId?: Prisma.IntFilter<"Order"> | number
   totalAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryPhone?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryStreetAddress?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryCity?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryState?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryPostalCode?: Prisma.StringNullableFilter<"Order"> | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFilter<"Order"> | $Enums.PaymentMethod
   acceptedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   deliveryDate?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   items?: Prisma.OrderItemListRelationFilter
+  CouponUsage?: Prisma.XOR<Prisma.CouponUsageNullableScalarRelationFilter, Prisma.CouponUsageWhereInput> | null
 }, "id">
 
 export type OrderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  discountAmount?: Prisma.SortOrder
   deliveryName?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryStreetAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryCity?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryState?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryPostalCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryDate?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -360,12 +389,14 @@ export type OrderScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"Order"> | number
   userId?: Prisma.IntWithAggregatesFilter<"Order"> | number
   totalAmount?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   deliveryPhone?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   deliveryStreetAddress?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   deliveryCity?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   deliveryState?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   deliveryPostalCode?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodWithAggregatesFilter<"Order"> | $Enums.PaymentMethod
   acceptedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   deliveryDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   status?: Prisma.EnumOrderStatusWithAggregatesFilter<"Order"> | $Enums.OrderStatus
@@ -374,80 +405,94 @@ export type OrderScalarWhereWithAggregatesInput = {
 
 export type OrderCreateInput = {
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: string | null
   deliveryPhone?: string | null
   deliveryStreetAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
   deliveryPostalCode?: string | null
+  paymentMethod?: $Enums.PaymentMethod
   acceptedAt?: Date | string | null
   deliveryDate?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutOrdersInput
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  CouponUsage?: Prisma.CouponUsageCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateInput = {
   id?: number
   userId: number
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: string | null
   deliveryPhone?: string | null
   deliveryStreetAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
   deliveryPostalCode?: string | null
+  paymentMethod?: $Enums.PaymentMethod
   acceptedAt?: Date | string | null
   deliveryDate?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  CouponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUpdateInput = {
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryStreetAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  CouponUsage?: Prisma.CouponUsageUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryStreetAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+  CouponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateManyInput = {
   id?: number
   userId: number
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: string | null
   deliveryPhone?: string | null
   deliveryStreetAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
   deliveryPostalCode?: string | null
+  paymentMethod?: $Enums.PaymentMethod
   acceptedAt?: Date | string | null
   deliveryDate?: Date | string | null
   status?: $Enums.OrderStatus
@@ -456,12 +501,14 @@ export type OrderCreateManyInput = {
 
 export type OrderUpdateManyMutationInput = {
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryStreetAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
@@ -472,12 +519,14 @@ export type OrderUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryStreetAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
@@ -504,12 +553,14 @@ export type OrderCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  discountAmount?: Prisma.SortOrder
   deliveryName?: Prisma.SortOrder
   deliveryPhone?: Prisma.SortOrder
   deliveryStreetAddress?: Prisma.SortOrder
   deliveryCity?: Prisma.SortOrder
   deliveryState?: Prisma.SortOrder
   deliveryPostalCode?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   deliveryDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -520,18 +571,21 @@ export type OrderAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  discountAmount?: Prisma.SortOrder
 }
 
 export type OrderMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  discountAmount?: Prisma.SortOrder
   deliveryName?: Prisma.SortOrder
   deliveryPhone?: Prisma.SortOrder
   deliveryStreetAddress?: Prisma.SortOrder
   deliveryCity?: Prisma.SortOrder
   deliveryState?: Prisma.SortOrder
   deliveryPostalCode?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   deliveryDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -542,12 +596,14 @@ export type OrderMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  discountAmount?: Prisma.SortOrder
   deliveryName?: Prisma.SortOrder
   deliveryPhone?: Prisma.SortOrder
   deliveryStreetAddress?: Prisma.SortOrder
   deliveryCity?: Prisma.SortOrder
   deliveryState?: Prisma.SortOrder
   deliveryPostalCode?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   deliveryDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -558,6 +614,7 @@ export type OrderSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  discountAmount?: Prisma.SortOrder
 }
 
 export type OrderScalarRelationFilter = {
@@ -607,8 +664,8 @@ export type OrderUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
+export type EnumPaymentMethodFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentMethod
 }
 
 export type EnumOrderStatusFieldUpdateOperationsInput = {
@@ -629,35 +686,55 @@ export type OrderUpdateOneRequiredWithoutItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutItemsInput, Prisma.OrderUpdateWithoutItemsInput>, Prisma.OrderUncheckedUpdateWithoutItemsInput>
 }
 
+export type OrderCreateNestedOneWithoutCouponUsageInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutCouponUsageInput, Prisma.OrderUncheckedCreateWithoutCouponUsageInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutCouponUsageInput
+  connect?: Prisma.OrderWhereUniqueInput
+}
+
+export type OrderUpdateOneRequiredWithoutCouponUsageNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutCouponUsageInput, Prisma.OrderUncheckedCreateWithoutCouponUsageInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutCouponUsageInput
+  upsert?: Prisma.OrderUpsertWithoutCouponUsageInput
+  connect?: Prisma.OrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutCouponUsageInput, Prisma.OrderUpdateWithoutCouponUsageInput>, Prisma.OrderUncheckedUpdateWithoutCouponUsageInput>
+}
+
 export type OrderCreateWithoutUserInput = {
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: string | null
   deliveryPhone?: string | null
   deliveryStreetAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
   deliveryPostalCode?: string | null
+  paymentMethod?: $Enums.PaymentMethod
   acceptedAt?: Date | string | null
   deliveryDate?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  CouponUsage?: Prisma.CouponUsageCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutUserInput = {
   id?: number
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: string | null
   deliveryPhone?: string | null
   deliveryStreetAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
   deliveryPostalCode?: string | null
+  paymentMethod?: $Enums.PaymentMethod
   acceptedAt?: Date | string | null
   deliveryDate?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  CouponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutUserInput = {
@@ -693,12 +770,14 @@ export type OrderScalarWhereInput = {
   id?: Prisma.IntFilter<"Order"> | number
   userId?: Prisma.IntFilter<"Order"> | number
   totalAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryPhone?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryStreetAddress?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryCity?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryState?: Prisma.StringNullableFilter<"Order"> | string | null
   deliveryPostalCode?: Prisma.StringNullableFilter<"Order"> | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFilter<"Order"> | $Enums.PaymentMethod
   acceptedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   deliveryDate?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
@@ -707,33 +786,39 @@ export type OrderScalarWhereInput = {
 
 export type OrderCreateWithoutItemsInput = {
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: string | null
   deliveryPhone?: string | null
   deliveryStreetAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
   deliveryPostalCode?: string | null
+  paymentMethod?: $Enums.PaymentMethod
   acceptedAt?: Date | string | null
   deliveryDate?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  CouponUsage?: Prisma.CouponUsageCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutItemsInput = {
   id?: number
   userId: number
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: string | null
   deliveryPhone?: string | null
   deliveryStreetAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
   deliveryPostalCode?: string | null
+  paymentMethod?: $Enums.PaymentMethod
   acceptedAt?: Date | string | null
   deliveryDate?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
+  CouponUsage?: Prisma.CouponUsageUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutItemsInput = {
@@ -754,44 +839,142 @@ export type OrderUpdateToOneWithWhereWithoutItemsInput = {
 
 export type OrderUpdateWithoutItemsInput = {
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryStreetAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  CouponUsage?: Prisma.CouponUsageUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutItemsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryStreetAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  CouponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutOrderNestedInput
 }
 
-export type OrderCreateManyUserInput = {
-  id?: number
+export type OrderCreateWithoutCouponUsageInput = {
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: string | null
   deliveryPhone?: string | null
   deliveryStreetAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
   deliveryPostalCode?: string | null
+  paymentMethod?: $Enums.PaymentMethod
+  acceptedAt?: Date | string | null
+  deliveryDate?: Date | string | null
+  status?: $Enums.OrderStatus
+  createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutOrdersInput
+  items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+}
+
+export type OrderUncheckedCreateWithoutCouponUsageInput = {
+  id?: number
+  userId: number
+  totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deliveryName?: string | null
+  deliveryPhone?: string | null
+  deliveryStreetAddress?: string | null
+  deliveryCity?: string | null
+  deliveryState?: string | null
+  deliveryPostalCode?: string | null
+  paymentMethod?: $Enums.PaymentMethod
+  acceptedAt?: Date | string | null
+  deliveryDate?: Date | string | null
+  status?: $Enums.OrderStatus
+  createdAt?: Date | string
+  items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+}
+
+export type OrderCreateOrConnectWithoutCouponUsageInput = {
+  where: Prisma.OrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderCreateWithoutCouponUsageInput, Prisma.OrderUncheckedCreateWithoutCouponUsageInput>
+}
+
+export type OrderUpsertWithoutCouponUsageInput = {
+  update: Prisma.XOR<Prisma.OrderUpdateWithoutCouponUsageInput, Prisma.OrderUncheckedUpdateWithoutCouponUsageInput>
+  create: Prisma.XOR<Prisma.OrderCreateWithoutCouponUsageInput, Prisma.OrderUncheckedCreateWithoutCouponUsageInput>
+  where?: Prisma.OrderWhereInput
+}
+
+export type OrderUpdateToOneWithWhereWithoutCouponUsageInput = {
+  where?: Prisma.OrderWhereInput
+  data: Prisma.XOR<Prisma.OrderUpdateWithoutCouponUsageInput, Prisma.OrderUncheckedUpdateWithoutCouponUsageInput>
+}
+
+export type OrderUpdateWithoutCouponUsageInput = {
+  totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deliveryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryStreetAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateWithoutCouponUsageInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  deliveryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryStreetAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+}
+
+export type OrderCreateManyUserInput = {
+  id?: number
+  totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  deliveryName?: string | null
+  deliveryPhone?: string | null
+  deliveryStreetAddress?: string | null
+  deliveryCity?: string | null
+  deliveryState?: string | null
+  deliveryPostalCode?: string | null
+  paymentMethod?: $Enums.PaymentMethod
   acceptedAt?: Date | string | null
   deliveryDate?: Date | string | null
   status?: $Enums.OrderStatus
@@ -800,44 +983,52 @@ export type OrderCreateManyUserInput = {
 
 export type OrderUpdateWithoutUserInput = {
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryStreetAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  CouponUsage?: Prisma.CouponUsageUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryStreetAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+  CouponUsage?: Prisma.CouponUsageUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deliveryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryStreetAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryPostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
@@ -879,18 +1070,21 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   id?: boolean
   userId?: boolean
   totalAmount?: boolean
+  discountAmount?: boolean
   deliveryName?: boolean
   deliveryPhone?: boolean
   deliveryStreetAddress?: boolean
   deliveryCity?: boolean
   deliveryState?: boolean
   deliveryPostalCode?: boolean
+  paymentMethod?: boolean
   acceptedAt?: boolean
   deliveryDate?: boolean
   status?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
+  CouponUsage?: boolean | Prisma.Order$CouponUsageArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
@@ -900,22 +1094,25 @@ export type OrderSelectScalar = {
   id?: boolean
   userId?: boolean
   totalAmount?: boolean
+  discountAmount?: boolean
   deliveryName?: boolean
   deliveryPhone?: boolean
   deliveryStreetAddress?: boolean
   deliveryCity?: boolean
   deliveryState?: boolean
   deliveryPostalCode?: boolean
+  paymentMethod?: boolean
   acceptedAt?: boolean
   deliveryDate?: boolean
   status?: boolean
   createdAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "totalAmount" | "deliveryName" | "deliveryPhone" | "deliveryStreetAddress" | "deliveryCity" | "deliveryState" | "deliveryPostalCode" | "acceptedAt" | "deliveryDate" | "status" | "createdAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "totalAmount" | "discountAmount" | "deliveryName" | "deliveryPhone" | "deliveryStreetAddress" | "deliveryCity" | "deliveryState" | "deliveryPostalCode" | "paymentMethod" | "acceptedAt" | "deliveryDate" | "status" | "createdAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
+  CouponUsage?: boolean | Prisma.Order$CouponUsageArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -924,17 +1121,20 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     items: Prisma.$OrderItemPayload<ExtArgs>[]
+    CouponUsage: Prisma.$CouponUsagePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     userId: number
     totalAmount: runtime.Decimal
+    discountAmount: runtime.Decimal
     deliveryName: string | null
     deliveryPhone: string | null
     deliveryStreetAddress: string | null
     deliveryCity: string | null
     deliveryState: string | null
     deliveryPostalCode: string | null
+    paymentMethod: $Enums.PaymentMethod
     acceptedAt: Date | null
     deliveryDate: Date | null
     status: $Enums.OrderStatus
@@ -1281,6 +1481,7 @@ export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.Order$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  CouponUsage<T extends Prisma.Order$CouponUsageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$CouponUsageArgs<ExtArgs>>): Prisma.Prisma__CouponUsageClient<runtime.Types.Result.GetResult<Prisma.$CouponUsagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1313,12 +1514,14 @@ export interface OrderFieldRefs {
   readonly id: Prisma.FieldRef<"Order", 'Int'>
   readonly userId: Prisma.FieldRef<"Order", 'Int'>
   readonly totalAmount: Prisma.FieldRef<"Order", 'Decimal'>
+  readonly discountAmount: Prisma.FieldRef<"Order", 'Decimal'>
   readonly deliveryName: Prisma.FieldRef<"Order", 'String'>
   readonly deliveryPhone: Prisma.FieldRef<"Order", 'String'>
   readonly deliveryStreetAddress: Prisma.FieldRef<"Order", 'String'>
   readonly deliveryCity: Prisma.FieldRef<"Order", 'String'>
   readonly deliveryState: Prisma.FieldRef<"Order", 'String'>
   readonly deliveryPostalCode: Prisma.FieldRef<"Order", 'String'>
+  readonly paymentMethod: Prisma.FieldRef<"Order", 'PaymentMethod'>
   readonly acceptedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly deliveryDate: Prisma.FieldRef<"Order", 'DateTime'>
   readonly status: Prisma.FieldRef<"Order", 'OrderStatus'>
@@ -1692,6 +1895,25 @@ export type Order$itemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.OrderItemScalarFieldEnum | Prisma.OrderItemScalarFieldEnum[]
+}
+
+/**
+ * Order.CouponUsage
+ */
+export type Order$CouponUsageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CouponUsage
+   */
+  select?: Prisma.CouponUsageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CouponUsage
+   */
+  omit?: Prisma.CouponUsageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CouponUsageInclude<ExtArgs> | null
+  where?: Prisma.CouponUsageWhereInput
 }
 
 /**

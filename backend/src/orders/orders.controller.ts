@@ -30,7 +30,12 @@ export class OrdersController {
 
   @Post()
   checkout(@Req() req: any, @Body() dto: CreateOrderDto) {
-    return this.ordersService.checkout(req.user.userId, dto.addressId);
+    return this.ordersService.checkout(
+      req.user.userId,
+      dto.addressId,
+      dto.paymentMethod,
+      dto.couponCode,
+    );
   }
 
   @Get('my-orders')
@@ -44,8 +49,14 @@ export class OrdersController {
     return this.ordersService.getAdminOrders(req.user.userId);
   }
 
+  @Get('seller')
+  @Roles(UserRole.SELLER)
+  getSellerOrders(@Req() req: any) {
+    return this.ordersService.getSellerOrders(req.user.userId);
+  }
+
   @Patch(':id/accept')
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.SELLER)
   acceptOrder(
     @Req() req: any,
     @Param('id', ParseIntPipe) id: number,
@@ -90,7 +101,7 @@ export class OrdersController {
   }
 
   @Patch(':id/items/:itemId/return/accept')
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.SELLER)
   acceptItemReturn(
     @Req() req: any,
     @Param('id', ParseIntPipe) id: number,

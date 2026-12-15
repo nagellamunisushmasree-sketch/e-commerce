@@ -10,6 +10,14 @@ datasource db {
 enum UserRole {
   ADMIN
   CLIENT
+  SELLER
+}
+
+enum SellerStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  BLOCKED
 }
 
 enum OrderStatus {
@@ -20,6 +28,25 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum CouponDiscountType {
+  PRECENTAGE
+  FIXED_AMOUNT
+  FREE_SHIPPING
+}
+
+enum CouponApplicableTo {
+  ALL
+  FIRST_ORDER
+  CATEGORY
+  APP_ONLY
+  CLEARANCE
+}
+
+enum PaymentMethod {
+  COD
+  ONLINE
+}
+
 model User {
   id        Int      @id @default(autoincrement())
   username  String   @unique
@@ -28,14 +55,35 @@ model User {
   role      UserRole @default(CLIENT)
   createdAt DateTime @default(now())
 
-  products   Product[]   @relation("ProductOwner")
-  cartItems  CartItem[]
-  savedItems SavedItem[]
-  addresses  Address[]
-  orders       Order[]
-  salesItems   OrderItem[] @relation("AdminSales")
-  loginLogs    LoginLog[]
-  chatMessages ChatMessage[]
+  products       Product[]       @relation("ProductOwner")
+  cartItems      CartItem[]
+  savedItems     SavedItem[]
+  addresses      Address[]
+  orders         Order[]
+  salesItems     OrderItem[]     @relation("AdminSales")
+  loginLogs      LoginLog[]
+  chatMessages   ChatMessage[]
+  productReports ProductReport[]
+  sellerProfile  SellerProfile?
+  CouponUsage    CouponUsage[]
+}
+
+model SellerProfile {
+  id              Int          @id @default(autoincrement())
+  userId          Int          @unique
+  fullName        String
+  mobile          String       @unique
+  gstNumber       String       @unique
+  address         String?      @db.Text
+  status          SellerStatus @default(PENDING)
+  rejectionReason String?      @db.Text
+  reviewedAt      DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
 }
 
 model ChatMessage {
@@ -124,39 +172,100 @@ model SavedItem {
 }
 
 model Order {
-  id                    Int         @id @default(autoincrement())
+  id                    Int           @id @default(autoincrement())
   userId                Int
-  totalAmount           Decimal     @db.Decimal(10, 2)
+  totalAmount           Decimal       @db.Decimal(10, 2)
+  discountAmount        Decimal       @default(0) @db.Decimal(10, 2)
   deliveryName          String?
   deliveryPhone         String?
-  deliveryStreetAddress String?     @db.Text
+  deliveryStreetAddress String?       @db.Text
   deliveryCity          String?
   deliveryState         String?
   deliveryPostalCode    String?
+  paymentMethod         PaymentMethod @default(COD)
   acceptedAt            DateTime?
   deliveryDate          DateTime?
-  status                OrderStatus @default(PENDING)
-  createdAt             DateTime    @default(now())
+  status                OrderStatus   @default(PENDING)
+  createdAt             DateTime      @default(now())
 
-  user  User        @relation(fields: [userId], references: [id])
-  items OrderItem[]
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       OrderItem[]
+  CouponUsage CouponUsage?
 }
 
 model OrderItem {
-  id        Int     @id @default(autoincrement())
-  orderId   Int
-  productId Int
-  adminId   Int
-  quantity  Int
-  unitPrice Decimal @db.Decimal(10, 2)
-  rating    Int?
-  review    String? @db.Text
-  returnReason      String?   @db.Text
+  id                Int         @id @default(autoincrement())
+  orderId           Int
+  productId         Int
+  adminId           Int
+  quantity          Int
+  unitPrice         Decimal     @db.Decimal(10, 2)
+  status            OrderStatus @default(PENDING)
+  acceptedAt        DateTime?
+  deliveryDate      DateTime?
+  rating            Int?
+  review            String?     @db.Text
+  returnReason      String?     @db.Text
   returnRequestedAt DateTime?
   returnAcceptedAt  DateTime?
   returnDate        DateTime?
 
-  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [productId], references: [id])
-  admin   User    @relation("AdminSales", fields: [adminId], references: [id])
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product         @relation(fields: [productId], references: [id])
+  admin   User            @relation("AdminSales", fields: [adminId], references: [id])
+  reports ProductReport[]
+}
+
+model ProductReport {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  orderItemId Int
+  report      String   @db.Text
+  createdAt   DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([orderItemId])
+}
+
+model Coupon {
+  id                    Int                @id @default(autoincrement())
+  code                  String             @unique
+  discountType          CouponDiscountType
+  discountValue         Decimal            @db.Decimal(10, 2)
+  minimumOrderAmount    Decimal            @default(0) @db.Decimal(10, 2)
+  applicableTo          CouponApplicableTo @default(ALL)
+  applicableCategory    String?
+  usageLimitPerCustomer Int                @default(1)
+  totalUsageLimit       Int?
+  startDate             DateTime?
+  endDate               DateTime?
+  isActive              Boolean            @default(true)
+  autoApply             Boolean            @default(false)
+  weekendsOnly          Boolean            @default(false)
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  usages CouponUsage[]
+
+  @@index([isActive])
+  @@index([startDate, endDate])
+}
+
+model CouponUsage {
+  id             Int      @id @default(autoincrement())
+  couponId       Int
+  userId         Int
+  orderId        Int      @unique
+  discountAmount Decimal  @db.Decimal(10, 2)
+  usedAt         DateTime @default(now())
+
+  coupon Coupon @relation(fields: [couponId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+  order  Order  @relation(fields: [orderId], references: [id])
+
+  @@index([couponId, userId])
+  @@index([userId, usedAt])
 }

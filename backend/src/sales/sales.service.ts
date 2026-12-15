@@ -6,37 +6,78 @@ import { PrismaService } from '../prisma/prisma.service';
 export class SalesService {
   constructor(private prisma: PrismaService) {}
 
-  async getAdminSales(adminId: number) {
-    const items = await this.prisma.orderItem.findMany({
-      where: {
-        adminId,
-        // Items whose return the admin accepted are not counted as sales.
-        returnAcceptedAt: null,
-        order: {
-          // Only accepted orders count as sales (not pending or cancelled).
-          status: { in: ['PROCESSING', 'SHIPPED', 'DELIVERED'] },
+  async getAdminSales(sellerId?: number) {
+    const productOwnerFilter =
+      sellerId === undefined ? {} : { adminId: sellerId };
+    const [items, products, ownerProducts] = await Promise.all([
+      this.prisma.orderItem.findMany({
+        where: {
+          // Items whose return the admin accepted are not counted as sales.
+          returnAcceptedAt: null,
+          ...(sellerId === undefined
+            ? {}
+            : { product: { is: { adminId: sellerId } } }),
+          order: {
+            // Only accepted orders count as sales (not pending or cancelled).
+            status: { in: ['PROCESSING', 'SHIPPED', 'DELIVERED'] },
+          },
         },
-      },
-      include: {
-        product: true,
-        order: {
-          select: {
-            id: true,
-            userId: true,
-            status: true,
-            createdAt: true,
-            user: {
-              select: {
-                username: true,
+        include: {
+          product: {
+            include: {
+              admin: {
+                select: {
+                  username: true,
+                  role: true,
+                  sellerProfile: { select: { fullName: true } },
+                },
+              },
+            },
+          },
+          order: {
+            select: {
+              id: true,
+              userId: true,
+              status: true,
+              createdAt: true,
+              user: {
+                select: {
+                  username: true,
+                },
               },
             },
           },
         },
-      },
-      orderBy: {
-        order: { createdAt: 'desc' },
-      },
-    });
+        orderBy: {
+          order: { createdAt: 'desc' },
+        },
+      }),
+      this.prisma.product.findMany({
+        where: { isActive: true, ...productOwnerFilter },
+        include: {
+          admin: {
+            select: {
+              username: true,
+              role: true,
+              sellerProfile: { select: { fullName: true } },
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.product.findMany({
+        where: { isActive: true },
+        select: {
+          adminId: true,
+          admin: {
+            select: {
+              username: true,
+              sellerProfile: { select: { fullName: true } },
+            },
+          },
+        },
+      }),
+    ]);
 
     const totalSales = items.reduce(
       (sum, item) =>
@@ -52,6 +93,20 @@ export class SalesService {
       ),
       totalSales,
       sales: items,
+      products,
+      owners: Array.from(
+        new Map(
+          ownerProducts.map((product) => [
+            product.adminId,
+            {
+              id: product.adminId,
+              name:
+                product.admin.sellerProfile?.fullName ||
+                product.admin.username,
+            },
+          ]),
+        ).values(),
+      ),
     };
   }
 }

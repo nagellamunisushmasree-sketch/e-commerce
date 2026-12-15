@@ -13,7 +13,7 @@ export const cartApi = api.injectEndpoints({
         method: 'POST',
         body: data,
       }),
-      invalidatesTags: ['Cart'],
+      invalidatesTags: ['Cart', 'Coupon'],
     }),
 
     updateCartItem: builder.mutation({
@@ -22,7 +22,7 @@ export const cartApi = api.injectEndpoints({
         method: 'PATCH',
         body: { quantity },
       }),
-      invalidatesTags: ['Cart'],
+      invalidatesTags: ['Cart', 'Coupon'],
     }),
 
     saveCartItemForLater: builder.mutation({
@@ -30,7 +30,7 @@ export const cartApi = api.injectEndpoints({
         url: `/cart/${id}/save-for-later`,
         method: 'POST',
       }),
-      invalidatesTags: ['Cart', 'SavedItems'],
+      invalidatesTags: ['Cart', 'SavedItems', 'Coupon'],
     }),
 
     removeFromCart: builder.mutation({
@@ -38,7 +38,7 @@ export const cartApi = api.injectEndpoints({
         url: `/cart/${id}`,
         method: 'DELETE',
       }),
-      invalidatesTags: ['Cart'],
+      invalidatesTags: ['Cart', 'Coupon'],
     }),
 
     getSavedItems: builder.query({

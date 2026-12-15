@@ -15,7 +15,10 @@ import * as bcrypt from 'bcrypt';
 import { randomInt, randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { UserRole } from '../common/enums/user-role.enum';
-import { UserRole as PrismaUserRole } from '../generated/prisma/enums';
+import {
+  SellerStatus,
+  UserRole as PrismaUserRole,
+} from '../generated/prisma/enums';
 import { RequestOtpDto, VerifyOtpDto } from './dto/otp.dto';
 
 const OTP_TTL_SECONDS = 300;
@@ -48,6 +51,7 @@ export class OtpService implements OnModuleDestroy {
     this.redis = new Redis(
       this.config.get<string>('REDIS_URL') || 'redis://127.0.0.1:6379',
     );
+    this.redis.on('ready', () => this.logger.log('Connected to Redis'));
     this.redis.on('error', (err) => this.logger.error(`Redis error: ${err.message}`));
 
     const port = Number(this.config.get<string>('SMTP_PORT') || 587);
@@ -188,9 +192,38 @@ export class OtpService implements OnModuleDestroy {
       where: {
         OR: [{ username: identifier }, { email: identifier.toLowerCase() }],
       },
+      include: {
+        sellerProfile: {
+          select: {
+            status: true,
+          },
+        },
+      },
     });
 
-    if (!user || user.role !== UserRole.CLIENT) {
+    if (!user) {
+      throw new UnauthorizedException('Invalid username or password');
+    }
+
+    if (
+      user.role === UserRole.SELLER &&
+      user.sellerProfile?.status === SellerStatus.BLOCKED
+    ) {
+      const passwordMatch = await bcrypt.compare(password, user.password);
+      if (!passwordMatch) {
+        throw new UnauthorizedException('Invalid username or password');
+      }
+
+      throw new UnauthorizedException(
+        'Your seller account has been blocked. Please contact the administrator for assistance.',
+      );
+    }
+
+    if (
+      user.role !== UserRole.CLIENT &&
+      (user.role !== UserRole.SELLER ||
+        user.sellerProfile?.status !== SellerStatus.APPROVED)
+    ) {
       throw new UnauthorizedException('Invalid username or password');
     }
 

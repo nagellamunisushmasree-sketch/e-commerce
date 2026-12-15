@@ -8,6 +8,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { SellerStatus, UserRole } from '../generated/prisma/enums';
 
 @Injectable()
 export class ProductsService {
@@ -20,22 +21,54 @@ export class ProductsService {
       where: {
         isActive: true,
         quantity: { gt: 0 },
+        admin: {
+          is: {
+            role: UserRole.SELLER,
+            sellerProfile: { is: { status: SellerStatus.APPROVED } },
+          },
+        },
         ...(searchTerm
           ? {
               name: { contains: searchTerm },
             }
           : {}),
       },
+      include: {
+        admin: {
+          select: {
+            username: true,
+            role: true,
+            sellerProfile: { select: { fullName: true } },
+          },
+        },
+      },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  // Admin's own products, including out-of-stock ones.
-  async getProductsByAdmin(adminId: number, page: number, pageSize: number) {
-    const where = { adminId, isActive: true };
+  // Admins can inspect all products; sellers only see their own.
+  async getManagedProducts(
+    ownerId: number,
+    includeAllOwners: boolean,
+    page: number,
+    pageSize: number,
+  ) {
+    const where = {
+      isActive: true,
+      ...(includeAllOwners ? {} : { adminId: ownerId }),
+    };
     const [products, total] = await Promise.all([
       this.prisma.product.findMany({
         where,
+        include: {
+          admin: {
+            select: {
+              username: true,
+              role: true,
+              sellerProfile: { select: { fullName: true } },
+            },
+          },
+        },
         skip: (page - 1) * pageSize,
         take: pageSize,
         orderBy: { createdAt: 'desc' },
@@ -53,7 +86,7 @@ export class ProductsService {
         orderItems: {
           where: {
             rating: { not: null },
-            order: { is: { status: 'DELIVERED' } },
+            status: 'DELIVERED',
           },
           select: {
             id: true,
@@ -68,10 +101,22 @@ export class ProductsService {
             },
           },
         },
+        admin: {
+          select: {
+            username: true,
+            role: true,
+            sellerProfile: { select: { fullName: true, status: true } },
+          },
+        },
       },
     });
 
-    if (!product || !product.isActive) {
+    if (
+      !product ||
+      !product.isActive ||
+      product.admin.role !== UserRole.SELLER ||
+      product.admin.sellerProfile?.status !== SellerStatus.APPROVED
+    ) {
       throw new NotFoundException('Product not found');
     }
 

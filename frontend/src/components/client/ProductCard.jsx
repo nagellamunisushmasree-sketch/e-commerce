@@ -37,6 +37,8 @@ function ProductCard({ product, showFullImage = false }) {
     };
   const ProductIcon = art.icon;
   const imageUrl = getProductImageUrl(product.imageUrl);
+  const sellerName =
+    product.admin?.sellerProfile?.fullName || product.admin?.username;
 
   const handleAddToCart = async () => {
     if (!isClient) {
@@ -90,6 +92,9 @@ function ProductCard({ product, showFullImage = false }) {
         <Link className="market-product-name" to={`/shop/products/${product.id}`}>
           {product.name}
         </Link>
+        {sellerName && (
+          <p className="market-product-seller">Sold by {sellerName}</p>
+        )}
         <p className="market-product-description">
           {product.description || 'A useful find for everyday living.'}
         </p>
@@ -110,7 +115,7 @@ function ProductCard({ product, showFullImage = false }) {
           disabled={product.quantity < 1}
           onClick={handleAddToCart}
         >
-          Add to bag
+          Add to Cart
         </Button>
       </div>
     </Card>

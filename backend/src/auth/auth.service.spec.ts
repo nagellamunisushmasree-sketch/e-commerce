@@ -22,6 +22,13 @@ describe('AuthService', () => {
     signAsync: vi.fn().mockResolvedValue('token'),
   } as unknown as JwtService;
   const config = {
+    get: vi.fn((key: string) =>
+      key === 'ADMIN_EMAIL'
+        ? 'admin'
+        : key === 'ADMIN_PASSWORD'
+          ? 'admin@123'
+          : undefined,
+    ),
     getOrThrow: vi.fn().mockReturnValue('secret'),
   } as unknown as ConfigService;
   const service = new AuthService(prisma, jwtService, config);
@@ -84,6 +91,18 @@ describe('AuthService', () => {
     await expect(
       service.login({ username: 'client', password }),
     ).resolves.toMatchObject({ role: UserRole.CLIENT });
+
+    vi.mocked(prisma.user.findUnique).mockResolvedValue({
+      id: 3,
+      username: 'seller',
+      password: await bcrypt.hash(password, 4),
+      role: UserRole.SELLER,
+      sellerProfile: { status: 'APPROVED' },
+    } as never);
+
+    await expect(
+      service.login({ username: 'seller', password }),
+    ).resolves.toMatchObject({ role: UserRole.SELLER });
   });
 
   it('authenticates registered clients but rejects admin-role accounts', async () => {

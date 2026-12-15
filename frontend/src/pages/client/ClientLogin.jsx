@@ -72,7 +72,12 @@ function ClientLogin() {
       });
 
       if (!response.ok) {
-        throw new Error(await readError(response, 'Login failed'));
+        const errorMessage = await readError(response, 'Login failed');
+        if(errorMessage.toLowerCase().includes('blocked')){
+          message.error('Your seller account has been blocked. Please contact the administrator for assistance.');
+          return;
+        }
+        throw new Error(errorMessage);
       }
 
       const data = await response.json();
@@ -116,12 +121,23 @@ function ClientLogin() {
       localStorage.setItem('role', data.role);
       localStorage.setItem('username', data.username);
 
-      const isAdmin = data.role === 'ADMIN';
-      message.success(`${isAdmin ? 'Admin' : 'Client'} login successful`);
-      navigate(isAdmin ? '/admin/dashboard' : '/client/home', { replace: true });
-    } catch (error) {
+      if (data.role === 'ADMIN') {
+        message.success('Admin login successful');
+        navigate('/admin/dashboard', { replace: true });
+      } else if (data.role === 'SELLER') {
+        message.success('Seller login successful');
+        navigate('/seller/dashboard', { replace: true });
+      } else if (data.role === 'CLIENT') {
+        message.success('Client login successful');
+        navigate('/client/home', { replace: true });
+      } else {
+        message.error('Invalid user role');
+        localStorage.clear();
+        navigate('/login', { replace: true });
+      }
+    } catch(error){
       message.error(error.message || 'OTP verification failed');
-    } finally {
+    }finally {
       setIsLoading(false);
     }
   };
@@ -232,6 +248,15 @@ function ClientLogin() {
 
         <p className="register-link">
           Don&apos;t have an account? <Link to="/register">Register</Link>
+        </p>
+        <div className="login-divider">
+          <span></span>
+          <span>OR</span>
+          <span></span>
+        </div>
+        <p className="seller-register-link">
+          want to sell on our platform? {' '}
+          <Link to="/seller/register">Register as a seller</Link>
         </p>
       </Card>
     </div>

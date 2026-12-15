@@ -13,6 +13,7 @@ import {
   Typography,
   theme as antdTheme,
 } from 'antd';
+import { useTheme } from '../../context/ThemeContext';
 import {
   CustomerServiceOutlined,
   MessageOutlined,
@@ -49,6 +50,7 @@ function formatTime(value) {
 
 function ChatManagement() {
   const [selectedId, setSelectedId] = useState(null);
+  const { theme } = useTheme();
   const [text, setText] = useState('');
   const [typingUserIds, setTypingUserIds] = useState([]);
   const messagesRef = useRef(null);
@@ -127,7 +129,7 @@ useRealtimeEvent('chat:stop-typing', handleStopTyping);
 
   // Always light: this panel stays white even when the Dark theme is on.
   return (
-    <ConfigProvider theme={{ algorithm: antdTheme.defaultAlgorithm }}>
+    <ConfigProvider theme={{ algorithm: theme === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm, token: {colorPrimary: "#db2777", borderRadius: 10,}, }}>
     <Card
       className="admin-chat-card"
       styles={{ body: { padding: 0 } }}

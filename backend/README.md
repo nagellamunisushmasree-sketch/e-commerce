@@ -36,6 +36,22 @@ $ npm install
 Configure the backend `.env` with the MySQL connection values and `JWT_SECRET`.
 The database schema must be present in MySQL before starting the API.
 
+The backend uses Redis to store login OTP challenges. Start the local Redis
+service before starting the API. On Windows, start the Podman machine first,
+then run these commands from the backend directory:
+
+```bash
+podman machine start
+podman compose up -d redis
+```
+
+If Podman reports that no Compose provider is available, install a Compose
+provider supported by your Podman installation and rerun the command.
+
+The default `REDIS_URL` is `redis://127.0.0.1:6379`. If Redis is running at a
+different address, set `REDIS_URL` in the backend `.env` accordingly. The
+backend logs `Connected to Redis` once the connection is ready.
+
 The local default admin login is stored in this backend's ignored `.env` file
 as `DEFAULT_ADMIN_USERNAME` and `DEFAULT_ADMIN_PASSWORD`. Use those credentials
 on the admin login page; do not commit or share the `.env` file.

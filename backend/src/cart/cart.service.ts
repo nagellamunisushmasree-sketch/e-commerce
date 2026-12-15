@@ -7,6 +7,7 @@ import {
 
 import { PrismaService } from '../prisma/prisma.service';
 import { AddCartDto } from './dto/add-cart.dto';
+import { SellerStatus, UserRole } from '../generated/prisma/enums';
 
 @Injectable()
 export class CartService {
@@ -22,9 +23,22 @@ export class CartService {
   async addToCart(userId: number, dto: AddCartDto) {
     const product = await this.prisma.product.findUnique({
       where: { id: dto.productId },
+      include: {
+        admin: {
+          select: {
+            role: true,
+            sellerProfile: { select: { status: true } },
+          },
+        },
+      },
     });
 
-    if (!product || !product.isActive) {
+    if (
+      !product ||
+      !product.isActive ||
+      product.admin.role !== UserRole.SELLER ||
+      product.admin.sellerProfile?.status !== SellerStatus.APPROVED
+    ) {
       throw new NotFoundException('Product not found');
     }
 

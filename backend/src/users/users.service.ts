@@ -23,4 +23,17 @@ export class UsersService {
 
     return user;
   }
+  async deleteProfile(userId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.order.deleteMany({
+        where: { userId },
+      });
+      await tx.user.delete({
+        where: { id: userId },
+      });
+      return {
+        message: 'User deleted successfully',
+      };
+    });
+  }
 }

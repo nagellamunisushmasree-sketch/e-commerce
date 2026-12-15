@@ -3,10 +3,17 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import ManageProducts from '../pages/admin/ManageProducts';
 import AdminSales from '../pages/admin/AdminSales';
-import AdminOrders from '../pages/admin/AdminOrders';
+import SellerManagement from '../pages/admin/SellerManagement';
+import AdminReports from '../pages/admin/AdminReports';
+import SellerDashboard from '../pages/seller/SellerDashboard';
+import SellerManageProducts from '../pages/seller/ManageProducts';
+import SellerPaymentMode from '../pages/seller/PaymentMode';
+import SellerReturns from '../pages/seller/Returns';
+import ManageCoupons from '../pages/admin/ManageCoupons';
 
 import Login from '../pages/client/ClientLogin';
 import ClientRegister from '../pages/client/ClientRegister';
+import SellerRegister from '../pages/client/SellerRegister';
 import Home from '../pages/client/Home';
 import ProductDetails from '../pages/client/ProductDetails';
 import Cart from '../pages/client/Cart';
@@ -17,9 +24,12 @@ import OrderTracking from '../pages/client/OrderTracking';
 
 import AdminProtectedRoute from './AdminProtectedRoute';
 import ClientProtectedRoute from './ClientProtectedRoute';
+import SellerProtectedRoute from './SellerProtectedRoute';
 
 import AdminLayout from '../components/admin/AdminLayout';
 import ClientLayout from '../components/client/ClientLayout';
+import SellerLayout from '../components/seller/SellerLayout';
+import SellerOrders from '../pages/seller/SellerOrders';
 
 function AppRoutes() {
   return (
@@ -31,6 +41,7 @@ function AppRoutes() {
       <Route path="/admin/login" element={<Navigate to="/login" replace />} />
       <Route path="/client/login" element={<Navigate to="/login" replace />} />
       <Route path="/register" element={<ClientRegister />} />
+      <Route path="/seller/register" element={<SellerRegister/>}/>
       <Route path="/client/register" element={<Navigate to="/register" replace />} />
 
       <Route element={<AdminProtectedRoute />}>
@@ -38,8 +49,21 @@ function AppRoutes() {
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="products" element={<ManageProducts />} />
-          <Route path="orders" element={<AdminOrders />} />
           <Route path="sales" element={<AdminSales />} />
+          <Route path="sellers" element={<SellerManagement />} />
+          <Route path="reports" element={<AdminReports />} />
+          <Route path="coupons" element={<ManageCoupons />} />
+        </Route>
+      </Route>
+
+      <Route element={<SellerProtectedRoute />}>
+        <Route path="/seller" element={<SellerLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<SellerDashboard />} />
+          <Route path="products" element={<SellerManageProducts />} />
+          <Route path="orders" element={<SellerOrders />} />
+          <Route path="payments" element={<SellerPaymentMode />} />
+          <Route path="returns" element={<SellerReturns />} />
         </Route>
       </Route>
 

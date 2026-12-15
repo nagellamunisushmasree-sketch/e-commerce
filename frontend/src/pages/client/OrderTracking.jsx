@@ -11,9 +11,11 @@ import {
   Typography,
   message,
 } from 'antd';
+import { FlagOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  useCreateProductReportMutation,
   useGetOrderByIdQuery,
   useRequestOrderItemReturnMutation,
   useSetOrderItemRatingMutation,
@@ -37,14 +39,18 @@ function formatDeliveryDate(value) {
   return new Date(year, month - 1, day).toLocaleDateString();
 }
 
-// Keep in sync with RETURN_OPENS_AFTER_DELIVERY_DAYS in the backend orders service.
-const RETURN_OPENS_AFTER_DELIVERY_DAYS = 2;
+// Keep in sync with RETURN_WINDOW_DAYS in the backend orders service.
+const RETURN_WINDOW_DAYS = 2;
 
-function getReturnOpenDate(value) {
-  if (!value) return null;
+function getReturnOpenDate(deliveryDate) {
+  return deliveryDate ? new Date(deliveryDate) : null;
+}
 
-  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, day + RETURN_OPENS_AFTER_DELIVERY_DAYS));
+function getReturnCloseDate(deliveryDate) {
+  if (!deliveryDate) return null;
+
+  const [year, month, day] = deliveryDate.slice(0, 10).split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + RETURN_WINDOW_DAYS));
 }
 
 function OrderTracking() {
@@ -55,6 +61,8 @@ function OrderTracking() {
   const [editingItemIds, setEditingItemIds] = useState({});
   const [returnItem, setReturnItem] = useState(null);
   const [returnReason, setReturnReason] = useState('');
+  const [reportItem, setReportItem] = useState(null);
+  const [reportDescription, setReportDescription] = useState('');
   const { data: order, isLoading, error } = useGetOrderByIdQuery(id, {
     pollingInterval: 10000,
     skipPollingIfUnfocused: true,
@@ -63,6 +71,8 @@ function OrderTracking() {
     useSetOrderItemRatingMutation();
   const [requestOrderItemReturn, { isLoading: requestingReturn }] =
     useRequestOrderItemReturnMutation();
+  const [createProductReport, { isLoading: submittingReport }] =
+    useCreateProductReportMutation();
 
   const handleSaveRating = async (item) => {
     const rating = ratingDrafts[item.id] ?? item.rating;
@@ -106,6 +116,35 @@ function OrderTracking() {
   const closeReturnModal = () => {
     setReturnItem(null);
     setReturnReason('');
+  };
+  const openReportModel =(item) =>{
+    setReportItem(item);
+    setReportDescription('');
+  }
+  const  closeReportModel = () =>{
+    setReportItem(null);
+    setReportDescription('');
+  }
+  const handleSubmitReport = async () => {
+    const description = reportDescription.trim();
+    if (!description) {
+      message.warning('Please describe the product issue');
+      return;
+    }
+
+    try {
+      await createProductReport({
+        orderId: order.id,
+        itemId: reportItem.id,
+        report: description,
+      }).unwrap();
+      message.success('Product report submitted');
+      closeReportModel();
+    } catch (requestError) {
+      message.error(
+        requestError?.data?.message || 'Unable to submit product report',
+      );
+    }
   };
 
   const handleSubmitReturn = async () => {
@@ -171,10 +210,10 @@ function OrderTracking() {
       title: 'Rating & Review',
       dataIndex: 'rating',
       render: (rating, item) => {
-        if (order.status !== 'DELIVERED') {
+        if (item.status !== 'DELIVERED') {
           return (
             <Typography.Text type="secondary">
-              {order.status === 'CANCELLED'
+              {item.status === 'CANCELLED'
                 ? 'Unavailable for cancelled orders'
                 : 'Available after delivery'}
             </Typography.Text>
@@ -250,7 +289,15 @@ function OrderTracking() {
     {
       title: 'Return',
       render: (_, item) => {
-        if (order.status !== 'DELIVERED') {
+        if (item.status === 'CANCELLED') {
+          return (
+            <Typography.Text type="secondary">
+              Unavailable for cancelled orders
+            </Typography.Text>
+          );
+        }
+
+        if (item.status !== 'DELIVERED') {
           return (
             <Typography.Text type="secondary">
               Available after delivery
@@ -259,6 +306,17 @@ function OrderTracking() {
         }
 
         if (item.returnAcceptedAt) {
+          const today = new Date().toISOString().slice(0, 10);
+          const refundDate = item.returnDate?.slice(0, 10);
+
+          if (refundDate && refundDate <= today) {
+            return (
+              <Typography.Text type="success">
+                Refund credited successfully. This is a status update; no payment was processed by the app.
+              </Typography.Text>
+            );
+          }
+
           return (
             <Typography.Text type="success">
               Return accepted
@@ -277,12 +335,31 @@ function OrderTracking() {
           );
         }
 
-        const returnOpensAt = getReturnOpenDate(order.deliveryDate);
-        if (returnOpensAt && new Date() < returnOpensAt) {
+        const returnOpensAt = getReturnOpenDate(item.deliveryDate);
+        const returnClosesAt = getReturnCloseDate(item.deliveryDate);
+
+        if (!returnOpensAt || !returnClosesAt) {
+          return (
+            <Typography.Text type="secondary">
+              Return period unavailable
+            </Typography.Text>
+          );
+        }
+
+        const now = new Date();
+        if (now < returnOpensAt) {
           return (
             <Typography.Text type="secondary">
               Returns open on{' '}
               {returnOpensAt.toLocaleDateString(undefined, { timeZone: 'UTC' })}
+            </Typography.Text>
+          );
+        }
+
+        if (now >= returnClosesAt) {
+          return (
+            <Typography.Text type="secondary">
+              Return period ended
             </Typography.Text>
           );
         }
@@ -298,6 +375,26 @@ function OrderTracking() {
         );
       },
     },
+    {
+      title: 'Report',
+      key: 'report',
+      render: (_, item) => {
+        if(item.status !== 'DELIVERED') {
+          return (
+            <Typography.Text type="secondary">
+              Available after delivery
+            </Typography.Text>
+          );
+        }
+        return (
+          <Button 
+            size="small"
+            icon={<FlagOutlined/>}
+            onClick={()=> openReportModel(item)}>
+          </Button>
+        );
+      },
+    },
   ];
 
   return (
@@ -309,6 +406,7 @@ function OrderTracking() {
       <p>
         Order #{order.id} · {getOrderStatusLabel(order.status)}
       </p>
+      <p>Payment method: {order.paymentMethod === 'ONLINE' ? 'Pay Online' : 'Cash on Delivery'}</p>
       {order.status === 'CANCELLED' ? (
         <Alert
           type="error"
@@ -380,6 +478,27 @@ function OrderTracking() {
           placeholder="Reason for return"
           onChange={(event) => setReturnReason(event.target.value)}
         />
+      </Modal>
+      <Modal 
+        title={`Report ${reportItem?.product?.name ?? 'product'}`}
+        open={Boolean(reportItem)}
+        onOk={handleSubmitReport}
+        onCancel={closeReportModel}
+        okText="Submit Report"
+        confirmLoading={submittingReport}
+        cancelText="Cancel"
+        destroyOnClose>
+          <Typography.Paragraph>
+            Describe the issue with the product you recevied
+          </Typography.Paragraph>
+          <Input.TextArea
+            value={reportDescription}
+            maxLength={2000}
+            showCount
+            autoSize={{ minRows: 3, maxRows: 6}}
+            placeholder="Example: The product I recevied is different from the product image."
+            onChange={(event) => setReportDescription(event.target.value)}
+          />
       </Modal>
     </Card>
   );

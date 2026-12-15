@@ -17,6 +17,25 @@ export const orderApi = api.injectEndpoints({
       providesTags: ['Order'],
     }),
 
+    getSellerOrders: builder.query({
+      query: () => '/orders/seller',
+      providesTags: ['Order'],
+    }),
+
+    getAdminReports: builder.query({
+      query: () => '/reports',
+      providesTags: ['Report'],
+    }),
+
+    createProductReport: builder.mutation({
+      query: ({ orderId, itemId, report }) => ({
+        url: `/reports/orders/${orderId}/items/${itemId}`,
+        method: 'POST',
+        body: { report },
+      }),
+      invalidatesTags: ['Report'],
+    }),
+
     acceptOrder: builder.mutation({
       query: ({ id, deliveryDate }) => ({
         url: `/orders/${id}/accept`,
@@ -59,11 +78,14 @@ export const orderApi = api.injectEndpoints({
         method: 'POST',
         body: orderData,
       }),
-      invalidatesTags: ['Order', 'Cart'],
+      invalidatesTags: ['Order', 'Cart', 'Coupon'],
     }),
 
     getAdminSales: builder.query({
-      query: () => '/sales/admin',
+      query: (sellerId = 'all') => ({
+        url: '/sales/admin',
+        params: sellerId === 'all' ? undefined : { sellerId },
+      }),
       providesTags: ['Order'],
     }),
   }),
@@ -73,6 +95,9 @@ export const {
   useGetMyOrdersQuery,
   useGetOrderByIdQuery,
   useGetAdminOrdersQuery,
+  useGetSellerOrdersQuery,
+  useGetAdminReportsQuery,
+  useCreateProductReportMutation,
   useAcceptOrderMutation,
   useSetOrderItemRatingMutation,
   useRequestOrderItemReturnMutation,

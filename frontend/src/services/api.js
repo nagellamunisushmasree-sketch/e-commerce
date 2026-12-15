@@ -17,19 +17,33 @@ const endpointRoles = {
   getAddresses: 'CLIENT',
   createAddress: 'CLIENT',
   deleteAddress: 'CLIENT',
-  getAdminProducts: 'ADMIN',
-  uploadProductImage: 'ADMIN',
-  addProduct: 'ADMIN',
-  updateProduct: 'ADMIN',
-  deleteProduct: 'ADMIN',
+  getAdminProducts: ['ADMIN', 'SELLER'],
+  uploadProductImage: ['ADMIN', 'SELLER'],
+  addProduct: ['ADMIN', 'SELLER'],
+  updateProduct: ['ADMIN', 'SELLER'],
+  deleteProduct: ['ADMIN', 'SELLER'],
   getAdminOrders: 'ADMIN',
-  acceptOrder: 'ADMIN',
+  getAdminReports: 'ADMIN',
+  getSellerOrders: 'SELLER',
+  getSellerDashboard: 'SELLER',
+  createProductReport: 'CLIENT',
+  getSellerProfile: 'SELLER',
+  acceptOrder: ['ADMIN', 'SELLER'],
+  acceptOrderItemReturn: ['ADMIN', 'SELLER'],
   getAdminSales: 'ADMIN',
   getChatMessages: 'CLIENT',
   sendChatMessage: 'CLIENT',
   getAdminConversations: 'ADMIN',
   getAdminChatThread: 'ADMIN',
   replyToChat: 'ADMIN',
+  getSellers: 'ADMIN',
+  updateSellerStatus: 'ADMIN',
+  getCoupons: 'ADMIN',
+  getEligibleCoupons: 'CLIENT',
+  getCouponById: 'ADMIN',
+  createCoupon: 'ADMIN',
+  updateCoupon: 'ADMIN',
+  deleteCoupon: 'ADMIN',
 };
 
 const fetchBase = fetchBaseQuery({
@@ -48,14 +62,22 @@ const fetchBase = fetchBaseQuery({
 
 const roleAwareBaseQuery = (args, api, extraOptions) => {
   const requiredRole = endpointRoles[api.endpoint];
-  // here the api.endpoint fetch the currently being called
+  const currentRole = localStorage.getItem('role');
 
-  if (requiredRole && localStorage.getItem('role') !== requiredRole) {
+  if (
+    requiredRole &&
+    (Array.isArray(requiredRole)
+      ? !requiredRole.includes(currentRole)
+      : currentRole !== requiredRole)
+  ) {
+    const roleLabel = Array.isArray(requiredRole)
+      ? requiredRole.map((role) => role.toLowerCase()).join(' or ')
+      : requiredRole.toLowerCase();
     return {
       error: {
         status: 403,
         data: {
-          message: `This API is only available to ${requiredRole.toLowerCase()} accounts.`,
+          message: `This API is only available to ${roleLabel} accounts.`,
         },
       },
     };
@@ -68,7 +90,7 @@ export const api = createApi({
   reducerPath: 'api',
   baseQuery: roleAwareBaseQuery,
 
-  tagTypes: ['Product', 'Cart', 'Order', 'SavedItems', 'Address', 'Chat'],
+  tagTypes: ['Product', 'Cart', 'Order', 'SavedItems', 'Address', 'Chat', 'Seller', 'Report','Coupon',],
 
   endpoints: () => ({}),
 });

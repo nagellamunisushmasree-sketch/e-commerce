@@ -1,60 +1,117 @@
-import { Card, Table, Typography } from 'antd';
+import { Button, Card, Table, Typography, Select } from 'antd';
+import { useSearchParams } from 'react-router-dom';
 import { useGetAdminSalesQuery } from '../../services/orderApi';
 import Loader from '../../components/common/Loader';
 
 const { Title } = Typography;
 
 function AdminSales() {
-  const { data, isLoading, error } = useGetAdminSalesQuery();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedSeller = searchParams.get('sellerId') || 'all';
+  const { data, isLoading, error } = useGetAdminSalesQuery(selectedSeller);
 
   if (isLoading) return <Loader />;
   if (error) return <p>Unable to load sales.</p>;
 
   const sales = data?.sales || [];
 
-  // One summary row per product, built from the sales items already loaded.
-  const productMap = new Map();
+  const productMap = new Map(
+    (data?.products || []).map((product) => [
+      product.id,
+      {
+        productId: product.id,
+        ownerId: product.adminId,
+        isSeller: Boolean(product.admin?.sellerProfile?.fullName),
+        ownerName:
+          product.admin?.sellerProfile?.fullName ||
+          product.admin?.username ||
+          '-',
+        productName: product.name,
+        currentQuantity: product.quantity,
+        soldCount: 0,
+        ratingTotal: 0,
+        ratingCount: 0,
+      },
+    ]),
+  );
+
   sales.forEach((item) => {
     const key = item.product?.id ?? item.productId;
-    if (!productMap.has(key)) {
-      productMap.set(key, {
-        productId: key,
-        productName: item.product?.name ?? '-',
-        orderIds: new Set(),
-        ratings: [],
-        currentQuantity: item.product?.quantity ?? null,
-      });
-    }
     const row = productMap.get(key);
-    row.orderIds.add(item.orderId);
+    if (!row) return;
+
+    row.soldCount += Number(item.quantity || 0);
     if (item.rating !== null && item.rating !== undefined) {
-      row.ratings.push(item.rating);
+      row.ratingTotal += Number(item.rating);
+      row.ratingCount += 1;
     }
   });
 
   const productSummary = Array.from(productMap.values()).map((row) => ({
     productId: row.productId,
+    ownerId: row.ownerId,
+    isSeller: row.isSeller,
+    ownerName: row.ownerName,
     productName: row.productName,
-    // Remaining stock of the product (Product.quantity), shown under the "Quantity Sold" title.
     quantityLeft: row.currentQuantity ?? 0,
-    // Number of distinct orders that include this product, shown under the "Sold Out Count" title.
-    orderCount: row.orderIds.size,
-    rating: row.ratings.length
-      ? (row.ratings.reduce((total, r) => total + r, 0) / row.ratings.length).toFixed(1)
+    soldCount: row.soldCount,
+    ratingPoints: row.ratingCount
+      ? (row.ratingTotal / row.ratingCount).toFixed(1)
       : '-',
   }));
+  
+
+  const sellerOptions = [
+    { label: 'All Sellers', value: 'all' },
+    ...(data?.owners || []).map((owner) => ({
+      label: owner.name,
+      value: String(owner.id),
+    })),
+  ];
 
   const productColumns = [
+    {
+      title: 'Seller',
+      dataIndex: 'ownerName',
+      render: (name, record) =>
+        record.isSeller ? (
+          <Button
+            type="link"
+            style={{ padding: 0 }}
+            onClick={() =>
+              setSearchParams({ sellerId: String(record.ownerId) })
+            }
+          >
+            {name}
+          </Button>
+        ) : (
+          name
+        ),
+    },
     { title: 'Product Name', dataIndex: 'productName' },
-    { title: 'Quantity', dataIndex: 'quantityLeft' },
-    { title: 'Order Count', dataIndex: 'orderCount' },
-    { title: 'Rating', dataIndex: 'rating' },
+    { title: 'Stock Count', dataIndex: 'quantityLeft', sorter: (a, b) => a.quantityLeft - b.quantityLeft },
+    { title: 'Sold Out Count', dataIndex: 'soldCount', sorter: (a, b) => a.soldCount - b.soldCount },
+    { title: 'Rating Points', dataIndex: 'ratingPoints', 
+      sorter: (a, b) => {
+        const ratingA = Number(a.ratingPoints) || 0;
+        const ratingB = Number(b.ratingPoints) || 0 ;
+        return ratingA - ratingB;
+      }, 
+      sortDirections: ['ascend', 'descend'] },
   ];
 
   return (
     <Card>
       <Title level={2}>Admin Sales</Title>
       <Title level={4}>Product Summary</Title>
+      <Select
+        style={{ width: 280, marginBottom: 20 }}
+        value={selectedSeller}
+        options={sellerOptions}
+        onChange={(value) =>
+          setSearchParams(value === 'all' ? {} : { sellerId: value })
+        }
+      />
       <Table
         rowKey="productId"
         columns={productColumns}

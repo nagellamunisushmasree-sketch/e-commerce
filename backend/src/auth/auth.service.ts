@@ -9,7 +9,10 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { UserRole } from '../common/enums/user-role.enum';
-import { UserRole as PrismaUserRole } from '../generated/prisma/enums';
+import {
+  SellerStatus,
+  UserRole as PrismaUserRole,
+} from '../generated/prisma/enums';
 import { LoginDto } from './dto/login.dto';
 import { ClientRegisterDto } from './dto/client-register.dto';
 import * as bcrypt from 'bcrypt';
@@ -115,15 +118,31 @@ export class AuthService {
 
     const user = await this.prisma.user.findUnique({
       where: { username: dto.username },
+      include: {
+        sellerProfile: {
+          select: {
+            status: true,
+          },
+        },
+      },
     });
 
-    if (!user || user.role !== UserRole.CLIENT) {
+    if (!user) {
       throw new UnauthorizedException('Invalid username or password');
     }
-
     const passwordMatch = await bcrypt.compare(dto.password, user.password);
     if (!passwordMatch) {
-      throw new UnauthorizedException('Invalid password');
+      throw new UnauthorizedException('Invalid username or password');
+    }
+    if (user.role === UserRole.SELLER) {
+      if (user.sellerProfile?.status === SellerStatus.BLOCKED) {
+        throw new UnauthorizedException('Your seller account has been blocked. Please contact the administrator for assistance.');
+      }
+      if (user.sellerProfile?.status !== SellerStatus.APPROVED) {
+        throw new UnauthorizedException('Your seller account is not approved yet.');
+      }
+    } else if (user.role !== UserRole.CLIENT) {
+      throw new UnauthorizedException('Invalid username or password');
     }
 
     return this.createSession(user);
