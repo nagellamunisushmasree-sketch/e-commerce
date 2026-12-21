@@ -47,6 +47,6 @@ export function ThemeProvider({ children }) {
   );
 }
 
-export function useTheme() {
+export function useTheme() { // eslint-disable-line react-refresh/only-export-components
   return useContext(ThemeContext);
 }
