@@ -72,3 +72,34 @@ jobs:
   
       - name: Build Backend
         run: npm run build
+  docker:
+    name: Build and Push Docker Images
+    runs-on: ubuntu-latest
+    needs: [frontend, backend]
+    if: github.event_name == 'push' && github.ref == 'refs/head/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+  
+      - name: Build and Push Frontend Image
+        uses: docker/build-push-actions@v6
+        with: 
+          context: ./frontend
+          push: true
+          tags: munisushmasree/shoply-frontend:latest
+
+      - name: Build and Push Backend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: munisushmasree/shoply-backend:latest
